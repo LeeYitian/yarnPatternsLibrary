@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1260" viewBox="0 0 1600 1260" role="img" aria-labelledby="title desc">
+  <title id="title">織圖圖書館主題色票提案</title>
+  <desc id="desc">日光橘與鼠尾草明亮主題、苔墨與香檳金暗色主題，以及同一個織圖圖書館畫廊介面的模擬。</desc>
+  <defs>
+    <pattern id="knitA" width="20" height="16" patternUnits="userSpaceOnUse">
+      <rect width="20" height="16" fill="#AF9675"/>
+      <path d="M3 0v5q0 3 3 3t3-3V0M13 0v5q0 3 3 3t3-3V0M3 8v5q0 3 3 3t3-3V8M13 8v5q0 3 3 3t3-3V8" fill="none" stroke="#E7D8BE" stroke-width="1.6"/>
+      <path d="M0 8h20M0 0h20M0 16h20" stroke="#745F48" stroke-opacity=".35"/>
+    </pattern>
+    <pattern id="knitB" width="20" height="16" patternUnits="userSpaceOnUse">
+      <rect width="20" height="16" fill="#758B7A"/>
+      <path d="M3 0v5q0 3 3 3t3-3V0M13 0v5q0 3 3 3t3-3V0M3 8v5q0 3 3 3t3-3V8M13 8v5q0 3 3 3t3-3V8" fill="none" stroke="#D6E0D0" stroke-width="1.6"/>
+      <path d="M0 8h20M0 0h20M0 16h20" stroke="#42594C" stroke-opacity=".35"/>
+    </pattern>
+    <pattern id="knitC" width="20" height="16" patternUnits="userSpaceOnUse">
+      <rect width="20" height="16" fill="#B77F73"/>
+      <path d="M3 0v5q0 3 3 3t3-3V0M13 0v5q0 3 3 3t3-3V0M3 8v5q0 3 3 3t3-3V8M13 8v5q0 3 3 3t3-3V8" fill="none" stroke="#F0D4C5" stroke-width="1.6"/>
+      <path d="M0 8h20M0 0h20M0 16h20" stroke="#744D49" stroke-opacity=".32"/>
+    </pattern>
+    <pattern id="knitD" width="20" height="16" patternUnits="userSpaceOnUse">
+      <rect width="20" height="16" fill="#87949A"/>
+      <path d="M3 0v5q0 3 3 3t3-3V0M13 0v5q0 3 3 3t3-3V8M3 8v5q0 3 3 3t3-3V8M13 8v5q0 3 3 3t3-3V8" fill="none" stroke="#DCE4E3" stroke-width="1.6"/>
+      <path d="M0 8h20M0 0h20M0 16h20" stroke="#4E6068" stroke-opacity=".34"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="1260" fill="#EAE5DB"/>
+  <text x="60" y="61" fill="#383229" font-family="Georgia,'Noto Serif TC',serif" font-size="17" letter-spacing="4">YARN PATTERNS LIBRARY · THEME STUDY</text>
+  <text x="60" y="113" fill="#302A23" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="34" font-weight="500">日光橘與鼠尾草</text>
+  <text x="315" y="111" fill="#756B5D" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="16">亞麻黃白、日光橘互動、鼠尾草來源標記；古典字體與畫廊卡片沿用現有設計</text>
+
+  <!-- Light theme panel -->
+  <rect x="52" y="150" width="736" height="1058" rx="4" fill="#F4F3E3" stroke="#D4D3B7"/>
+  <text x="78" y="190" fill="#3B342B" font-family="Georgia,serif" font-size="13" letter-spacing="2.5">01 / SUNLIT</text>
+  <text x="78" y="226" fill="#3B342B" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="23">日光橘與鼠尾草</text>
+  <text x="752" y="218" text-anchor="end" fill="#766C5E" font-family="Georgia,serif" font-size="12" letter-spacing="1.4">LIGHT THEME</text>
+
+  <rect x="76" y="250" width="688" height="462" rx="4" fill="#EBEBD3" stroke="#D4D3B7"/>
+  <rect x="76" y="250" width="688" height="61" rx="4" fill="#FFFDF3"/>
+  <path d="M76 307h688" stroke="#D4D3B7"/>
+  <text x="96" y="286" fill="#3B342B" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="18">織圖圖書館</text>
+  <text x="255" y="285" fill="#766C5E" font-family="Georgia,serif" font-size="11" letter-spacing="1">16 PATTERNS</text>
+  <rect x="614" y="265" width="130" height="33" rx="4" fill="#FF9505"/>
+  <text x="679" y="286" text-anchor="middle" fill="#3B342B" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="12">＋ 新增網址</text>
+
+  <rect x="96" y="325" width="354" height="36" rx="4" fill="#FFFDF3" stroke="#D4D3B7"/>
+  <circle cx="113" cy="343" r="5" fill="none" stroke="#766C5E" stroke-width="1.3"/>
+  <path d="m117 347 4 4" stroke="#766C5E" stroke-width="1.3"/>
+  <text x="130" y="348" fill="#766C5E" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="12">搜尋織圖名稱…</text>
+  <rect x="465" y="325" width="68" height="30" rx="4" fill="#566F61"/>
+  <text x="499" y="345" text-anchor="middle" fill="#FFFDF3" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="11">圍巾 6</text>
+  <rect x="541" y="325" width="68" height="30" rx="4" fill="#FFFDF3" stroke="#D4D3B7"/>
+  <text x="575" y="345" text-anchor="middle" fill="#766C5E" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="11">毛衣 4</text>
+  <rect x="617" y="325" width="68" height="30" rx="4" fill="#FFFDF3" stroke="#D4D3B7"/>
+  <text x="651" y="345" text-anchor="middle" fill="#766C5E" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="11">蕾絲 3</text>
+
+  <g>
+    <rect x="96" y="375" width="150" height="254" rx="4" fill="#FFFDF3" stroke="#D4D3B7"/>
+    <rect x="103" y="382" width="136" height="151" rx="2" fill="url(#knitA)"/>
+    <path d="M111 390h18v18h-18zM213 505h18v18h-18z" fill="none" stroke="#fff" stroke-width="1.4" opacity=".84"/>
+    <rect x="103" y="533" width="136" height="34" fill="#EBEBD3"/>
+    <rect x="103" y="533" width="3" height="34" fill="#FF9505"/>
+    <text x="115" y="555" fill="#3B342B" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="13">燕麥麻花圍巾</text>
+    <text x="115" y="598" fill="#766C5E" font-family="Georgia,serif" font-size="10" letter-spacing="1">PDF · SCARF</text>
+  </g>
+  <g>
+    <rect x="258" y="375" width="150" height="254" rx="4" fill="#FFFDF3" stroke="#D4D3B7"/>
+    <rect x="265" y="382" width="136" height="151" rx="2" fill="url(#knitB)"/>
+    <path d="M273 390h18v18h-18zM375 505h18v18h-18z" fill="none" stroke="#fff" stroke-width="1.4" opacity=".84"/>
+    <rect x="265" y="533" width="136" height="34" fill="#EBEBD3"/>
+    <rect x="265" y="533" width="3" height="34" fill="#566F61"/>
+    <text x="277" y="555" fill="#3B342B" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="13">苔綠短版上衣</text>
+    <text x="277" y="598" fill="#766C5E" font-family="Georgia,serif" font-size="10" letter-spacing="1">LINK · SWEATER</text>
+    <rect x="367" y="390" width="26" height="19" rx="3" fill="#566F61"/>
+    <text x="380" y="403" text-anchor="middle" fill="#FFFDF3" font-family="Georgia,serif" font-size="8">URL</text>
+  </g>
+  <g>
+    <rect x="420" y="375" width="150" height="254" rx="4" fill="#FFFDF3" stroke="#D4D3B7"/>
+    <rect x="427" y="382" width="136" height="151" rx="2" fill="url(#knitC)"/>
+    <path d="M435 390h18v18h-18zM537 505h18v18h-18z" fill="none" stroke="#fff" stroke-width="1.4" opacity=".84"/>
+    <rect x="427" y="533" width="136" height="34" fill="#EBEBD3"/>
+    <rect x="427" y="533" width="3" height="34" fill="#FF9505"/>
+    <text x="439" y="555" fill="#3B342B" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="13">磚粉色蕾絲披肩</text>
+    <text x="439" y="598" fill="#766C5E" font-family="Georgia,serif" font-size="10" letter-spacing="1">PDF · SHAWL</text>
+  </g>
+  <g>
+    <rect x="582" y="375" width="150" height="254" rx="4" fill="#FFFDF3" stroke="#D4D3B7"/>
+    <rect x="589" y="382" width="136" height="151" rx="2" fill="url(#knitD)"/>
+    <path d="M597 390h18v18h-18zM699 505h18v18h-18z" fill="none" stroke="#fff" stroke-width="1.4" opacity=".84"/>
+    <rect x="589" y="533" width="136" height="34" fill="#EBEBD3"/>
+    <rect x="589" y="533" width="3" height="34" fill="#FF9505"/>
+    <text x="601" y="555" fill="#3B342B" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="13">霧藍手套</text>
+    <text x="601" y="598" fill="#766C5E" font-family="Georgia,serif" font-size="10" letter-spacing="1">JPG · ACCESSORY</text>
+  </g>
+  <path d="M96 660h648" stroke="#D4D3B7"/>
+  <text x="96" y="688" fill="#566F61" font-family="Georgia,serif" font-size="10" letter-spacing="1.4">LINEN YELLOW · SUNLIT ORANGE · SAGE URL</text>
+
+  <text x="78" y="753" fill="#3B342B" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="15">色彩角色</text>
+  <text x="752" y="753" text-anchor="end" fill="#766C5E" font-family="Georgia,serif" font-size="10" letter-spacing="1.2">LIGHT / TOKEN SET</text>
+  <g font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="11">
+    <g transform="translate(78 775)"><rect width="151" height="53" rx="4" fill="#F4F3E3" stroke="#D4D3B7"/><text x="10" y="20" fill="#3B342B">頁面底色</text><text x="10" y="41" fill="#766C5E" font-family="Georgia,serif" font-size="10">#F4F3E3</text></g>
+    <g transform="translate(239 775)"><rect width="151" height="53" rx="4" fill="#EBEBD3" stroke="#D4D3B7"/><text x="10" y="20" fill="#3B342B">區域底色</text><text x="10" y="41" fill="#766C5E" font-family="Georgia,serif" font-size="10">#EBEBD3</text></g>
+    <g transform="translate(400 775)"><rect width="151" height="53" rx="4" fill="#FFFDF3" stroke="#D4D3B7"/><text x="10" y="20" fill="#3B342B">卡片</text><text x="10" y="41" fill="#766C5E" font-family="Georgia,serif" font-size="10">#FFFDF3</text></g>
+    <g transform="translate(561 775)"><rect width="151" height="53" rx="4" fill="#3B342B"/><text x="10" y="20" fill="#EBEBD3">主文字</text><text x="10" y="41" fill="#D4D3B7" font-family="Georgia,serif" font-size="10">#3B342B</text></g>
+    <g transform="translate(78 840)"><rect width="151" height="53" rx="4" fill="#766C5E"/><text x="10" y="20" fill="#FFFDF3">次要文字</text><text x="10" y="41" fill="#FFFDF3" font-family="Georgia,serif" font-size="10">#766C5E</text></g>
+    <g transform="translate(239 840)"><rect width="151" height="53" rx="4" fill="#D4D3B7"/><text x="10" y="20" fill="#3B342B">邊框</text><text x="10" y="41" fill="#3B342B" font-family="Georgia,serif" font-size="10">#D4D3B7</text></g>
+    <g transform="translate(400 840)"><rect width="151" height="53" rx="4" fill="#FF9505"/><text x="10" y="20" fill="#3B342B">互動日光橘</text><text x="10" y="41" fill="#3B342B" font-family="Georgia,serif" font-size="10">#FF9505</text></g>
+    <g transform="translate(561 840)"><rect width="151" height="53" rx="4" fill="#566F61"/><text x="10" y="20" fill="#FFFDF3">網址鼠尾草</text><text x="10" y="41" fill="#FFFDF3" font-family="Georgia,serif" font-size="10">#566F61</text></g>
+  </g>
+  <rect x="78" y="920" width="674" height="1" fill="#D4D3B7"/>
+  <text x="78" y="953" fill="#3B342B" font-family="Georgia,serif" font-size="11" letter-spacing="1.5">MOOD</text>
+  <text x="78" y="984" fill="#3B342B" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="14">亞麻黃白｜日光橘操作｜讓作品縮圖成為主角</text>
+  <text x="78" y="1034" fill="#766C5E" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="12">橘色集中在主要操作；深棕文字與鼠尾草來源標記保持清楚。</text>
+  <text x="78" y="1094" fill="#766C5E" font-family="Georgia,serif" font-size="10" letter-spacing="1.3">ACADEMIA SERIFS · 4PX CORNERS · QUIET GALLERY</text>
+
+  <!-- Dark theme panel -->
+  <rect x="812" y="150" width="736" height="1058" rx="4" fill="#171A16" stroke="#45483E"/>
+  <text x="838" y="190" fill="#D4B06E" font-family="Georgia,serif" font-size="13" letter-spacing="2.5">02 / LAMPLIGHT</text>
+  <text x="838" y="226" fill="#F0EADB" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="23">苔墨與香檳金</text>
+  <text x="1512" y="218" text-anchor="end" fill="#B4AD9C" font-family="Georgia,serif" font-size="12" letter-spacing="1.4">DARK THEME</text>
+
+  <rect x="836" y="250" width="688" height="462" rx="4" fill="#1D201B" stroke="#45483E"/>
+  <rect x="836" y="250" width="688" height="61" rx="4" fill="#20231E"/>
+  <path d="M836 307h688" stroke="#45483E"/>
+  <text x="856" y="286" fill="#F0EADB" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="18">織圖圖書館</text>
+  <text x="1015" y="285" fill="#B4AD9C" font-family="Georgia,serif" font-size="11" letter-spacing="1">16 PATTERNS</text>
+  <rect x="1374" y="265" width="130" height="33" rx="4" fill="#D4B06E"/>
+  <text x="1439" y="286" text-anchor="middle" fill="#28251D" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="12">＋ 新增網址</text>
+
+  <rect x="856" y="325" width="354" height="36" rx="4" fill="#252820" stroke="#45483E"/>
+  <circle cx="873" cy="343" r="5" fill="none" stroke="#B4AD9C" stroke-width="1.3"/>
+  <path d="m877 347 4 4" stroke="#B4AD9C" stroke-width="1.3"/>
+  <text x="890" y="348" fill="#B4AD9C" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="12">搜尋織圖名稱…</text>
+  <rect x="1225" y="325" width="68" height="30" rx="4" fill="#9AB9A6"/>
+  <text x="1259" y="345" text-anchor="middle" fill="#171A16" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="11">圍巾 6</text>
+  <rect x="1301" y="325" width="68" height="30" rx="4" fill="#252820" stroke="#45483E"/>
+  <text x="1335" y="345" text-anchor="middle" fill="#B4AD9C" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="11">毛衣 4</text>
+  <rect x="1377" y="325" width="68" height="30" rx="4" fill="#252820" stroke="#45483E"/>
+  <text x="1411" y="345" text-anchor="middle" fill="#B4AD9C" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="11">蕾絲 3</text>
+
+  <g>
+    <rect x="856" y="375" width="150" height="254" rx="4" fill="#252820" stroke="#45483E"/>
+    <rect x="863" y="382" width="136" height="151" rx="2" fill="url(#knitA)"/>
+    <path d="M871 390h18v18h-18zM973 505h18v18h-18z" fill="none" stroke="#fff" stroke-width="1.4" opacity=".84"/>
+    <rect x="863" y="533" width="136" height="34" fill="#1D201B"/>
+    <rect x="863" y="533" width="3" height="34" fill="#D4B06E"/>
+    <text x="875" y="555" fill="#F0EADB" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="13">燕麥麻花圍巾</text>
+    <text x="875" y="598" fill="#B4AD9C" font-family="Georgia,serif" font-size="10" letter-spacing="1">PDF · SCARF</text>
+  </g>
+  <g>
+    <rect x="1018" y="375" width="150" height="254" rx="4" fill="#252820" stroke="#45483E"/>
+    <rect x="1025" y="382" width="136" height="151" rx="2" fill="url(#knitB)"/>
+    <path d="M1033 390h18v18h-18zM1135 505h18v18h-18z" fill="none" stroke="#fff" stroke-width="1.4" opacity=".84"/>
+    <rect x="1025" y="533" width="136" height="34" fill="#1D201B"/>
+    <rect x="1025" y="533" width="3" height="34" fill="#9AB9A6"/>
+    <text x="1037" y="555" fill="#F0EADB" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="13">苔綠短版上衣</text>
+    <text x="1037" y="598" fill="#B4AD9C" font-family="Georgia,serif" font-size="10" letter-spacing="1">LINK · SWEATER</text>
+    <rect x="1127" y="390" width="26" height="19" rx="3" fill="#9AB9A6"/>
+    <text x="1140" y="403" text-anchor="middle" fill="#171A16" font-family="Georgia,serif" font-size="8">URL</text>
+  </g>
+  <g>
+    <rect x="1180" y="375" width="150" height="254" rx="4" fill="#252820" stroke="#45483E"/>
+    <rect x="1187" y="382" width="136" height="151" rx="2" fill="url(#knitC)"/>
+    <path d="M1195 390h18v18h-18zM1297 505h18v18h-18z" fill="none" stroke="#fff" stroke-width="1.4" opacity=".84"/>
+    <rect x="1187" y="533" width="136" height="34" fill="#1D201B"/>
+    <rect x="1187" y="533" width="3" height="34" fill="#D4B06E"/>
+    <text x="1199" y="555" fill="#F0EADB" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="13">磚粉色蕾絲披肩</text>
+    <text x="1199" y="598" fill="#B4AD9C" font-family="Georgia,serif" font-size="10" letter-spacing="1">PDF · SHAWL</text>
+  </g>
+  <g>
+    <rect x="1342" y="375" width="150" height="254" rx="4" fill="#252820" stroke="#45483E"/>
+    <rect x="1349" y="382" width="136" height="151" rx="2" fill="url(#knitD)"/>
+    <path d="M1357 390h18v18h-18zM1459 505h18v18h-18z" fill="none" stroke="#fff" stroke-width="1.4" opacity=".84"/>
+    <rect x="1349" y="533" width="136" height="34" fill="#1D201B"/>
+    <rect x="1349" y="533" width="3" height="34" fill="#D4B06E"/>
+    <text x="1361" y="555" fill="#F0EADB" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="13">霧藍手套</text>
+    <text x="1361" y="598" fill="#B4AD9C" font-family="Georgia,serif" font-size="10" letter-spacing="1">JPG · ACCESSORY</text>
+  </g>
+  <path d="M856 660h648" stroke="#45483E"/>
+  <text x="856" y="688" fill="#B4AD9C" font-family="Georgia,serif" font-size="10" letter-spacing="1.4">MOSS INK · LAMPLIGHT · CHAMPAGNE GOLD</text>
+
+  <text x="838" y="753" fill="#F0EADB" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="15">色彩角色</text>
+  <text x="1512" y="753" text-anchor="end" fill="#B4AD9C" font-family="Georgia,serif" font-size="10" letter-spacing="1.2">DARK / TOKEN SET</text>
+  <g font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="11">
+    <g transform="translate(838 775)"><rect width="151" height="53" rx="4" fill="#171A16" stroke="#45483E"/><text x="10" y="20" fill="#F0EADB">頁面底色</text><text x="10" y="41" fill="#B4AD9C" font-family="Georgia,serif" font-size="10">#171A16</text></g>
+    <g transform="translate(999 775)"><rect width="151" height="53" rx="4" fill="#1D201B" stroke="#45483E"/><text x="10" y="20" fill="#F0EADB">區域底色</text><text x="10" y="41" fill="#B4AD9C" font-family="Georgia,serif" font-size="10">#1D201B</text></g>
+    <g transform="translate(1160 775)"><rect width="151" height="53" rx="4" fill="#252820" stroke="#45483E"/><text x="10" y="20" fill="#F0EADB">卡片</text><text x="10" y="41" fill="#B4AD9C" font-family="Georgia,serif" font-size="10">#252820</text></g>
+    <g transform="translate(1321 775)"><rect width="151" height="53" rx="4" fill="#F0EADB"/><text x="10" y="20" fill="#171A16">主文字</text><text x="10" y="41" fill="#45483E" font-family="Georgia,serif" font-size="10">#F0EADB</text></g>
+    <g transform="translate(838 840)"><rect width="151" height="53" rx="4" fill="#B4AD9C"/><text x="10" y="20" fill="#171A16">次要文字</text><text x="10" y="41" fill="#171A16" font-family="Georgia,serif" font-size="10">#B4AD9C</text></g>
+    <g transform="translate(999 840)"><rect width="151" height="53" rx="4" fill="#45483E"/><text x="10" y="20" fill="#F0EADB">邊框</text><text x="10" y="41" fill="#F0EADB" font-family="Georgia,serif" font-size="10">#45483E</text></g>
+    <g transform="translate(1160 840)"><rect width="151" height="53" rx="4" fill="#D4B06E"/><text x="10" y="20" fill="#28251D">互動香檳金</text><text x="10" y="41" fill="#28251D" font-family="Georgia,serif" font-size="10">#D4B06E</text></g>
+    <g transform="translate(1321 840)"><rect width="151" height="53" rx="4" fill="#9AB9A6"/><text x="10" y="20" fill="#171A16">網址鼠尾草</text><text x="10" y="41" fill="#171A16" font-family="Georgia,serif" font-size="10">#9AB9A6</text></g>
+  </g>
+  <rect x="838" y="920" width="674" height="1" fill="#45483E"/>
+  <text x="838" y="953" fill="#D4B06E" font-family="Georgia,serif" font-size="11" letter-spacing="1.5">MOOD</text>
+  <text x="838" y="984" fill="#F0EADB" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="14">圖書館夜色｜苔墨深底｜香檳金溫柔發亮</text>
+  <text x="838" y="1034" fill="#B4AD9C" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="12">金色互動清楚可見；柔鼠尾草標示網址來源。</text>
+  <text x="838" y="1094" fill="#B4AD9C" font-family="Georgia,serif" font-size="10" letter-spacing="1.3">ACADEMIA SERIFS · 4PX CORNERS · QUIET GALLERY</text>
+
+  <text x="60" y="1238" fill="#756B5D" font-family="'Noto Serif TC','Microsoft JhengHei',serif" font-size="11">介面為色彩提案模擬；織物圖案使用向量針目代替實際收藏縮圖。</text>
+</svg>
