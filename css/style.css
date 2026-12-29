@@ -4,11 +4,11 @@
     --bg1: #F4F3E3; --bg2: #EBEBD3; --bg3: var(--bg2);
     --card-solid: #FFFDF3; --card: color-mix(in srgb, var(--card-solid) 86%, transparent);
     --ink: #3B342B; --muted: #766C5E; --line: #D4D3B7;
-    --accent: #FF9505; --accent2: #566F61;
+    --accent: #FF9505; --accent2: #496655;
     --accent-ink: #3B342B; --accent-text: #3B342B; --accent2-ink: #FFFDF3;
-    --tag-ink: #4F6277; --tag-bg: #687C92; --tag-bg-ink: #FFFDF3;
+    --tag-ink: #594332; --tag-bg: #E6D6C1; --tag-bg-ink: #594332;
     --danger: #A34432; --danger-bg: #A34432; --danger-ink: #FFFDF3;
-    --file-badge-bg: #D4B06E; --file-badge-ink: #FFFDF3;
+    --file-badge-bg: #89622F; --file-badge-ink: #FFFDF3;
     --warning: #95621D; --warning-strong: #95621D;
     --button-sheen: #FFE2B3; --button-highlight: rgba(255,253,243,.28); --button-depth: rgba(59,52,43,.14);
     --shadow: 0 14px 40px rgba(59,52,43,.14); --shadow-lg: 0 26px 64px rgba(59,52,43,.22);
@@ -51,7 +51,7 @@
     --accent-ink: #28251D; --accent-text: #D4B06E; --accent2-ink: #28251D;
     --tag-ink: #B8C8D7; --tag-bg: #90A6BB; --tag-bg-ink: #28251D;
     --danger: #D08672; --danger-bg: #D08672; --danger-ink: #171A16;
-    --file-badge-bg: #D4B06E; --file-badge-ink: #F0EADB;
+    --file-badge-bg: #D4B06E; --file-badge-ink: #28251D;
     --warning: #D3A24A; --warning-strong: #E6BD6E;
     --button-sheen: #F0D69D; --button-highlight: rgba(240,234,219,.2); --button-depth: rgba(0,0,0,.22);
     --shadow: 0 14px 40px rgba(0,0,0,.5); --shadow-lg: 0 26px 64px rgba(0,0,0,.62);
@@ -235,7 +235,7 @@
   .tag:hover { border-color: var(--accent); color: var(--ink); background: color-mix(in srgb, var(--accent) 10%, transparent); }
   .tag svg { width: 11px; height: 11px; color: var(--accent); flex: none; }
   .tag.sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--ink); }
-  /* 手動 tag（§11.1／§11.6.4）：藍灰實心，與 URL 鼠尾草色分開。 */
+  /* 手動 tag（§11.1／§11.6.4）：主題 tag 色實心，與來源色分開。 */
   .tag.manual { border: none; background: var(--tag-bg); color: var(--tag-bg-ink); font-weight: 600; }
   .tag.manual:hover { color: var(--tag-bg-ink); background: color-mix(in srgb, var(--tag-bg) 88%, var(--card-solid)); }
   .tag.manual svg { color: var(--tag-bg-ink); }
@@ -761,7 +761,7 @@
   .dropzone .way { font-family: var(--font-disp); font-size: 8.5px; letter-spacing: .12em; text-transform: uppercase;
     color: var(--accent-text); border: 1px solid var(--line); border-radius: 3px; padding: 3px 7px; }
 
-  /* chip 輸入元件（§11.6.3）：URL 與本機「編輯標籤」彈窗共用。chip＝藍灰 --tag-bg 實心，此處一律帶可刪 × */
+  /* chip 輸入元件（§11.6.3）：URL 與本機「編輯標籤」彈窗共用。chip 使用 --tag-bg 實心，此處一律帶可刪 × */
   .wl-chips { display: flex; flex-wrap: wrap; gap: 7px; align-items: center;
     border: 1px solid var(--line); background: color-mix(in srgb, var(--bg2) 60%, var(--card-solid));
     border-radius: 4px; padding: 8px 10px; cursor: text; }
@@ -982,7 +982,11 @@
     border: 1px solid color-mix(in srgb, var(--tag-bg) 60%, var(--line)); font-family: var(--font-body); font-size: 11px;
     line-height: 1.35; color: var(--tag-ink); white-space: nowrap; }
   .ctag .more { color: var(--tag-ink); }
-  /* 手動 tag mini chip（§11.6.4）：藍灰實心，卡片／燈箱／長按工具列一律純顯示不帶 × */
+  /* 封面漸層上的框線 tag 使用淺字與深底，維持可讀性。 */
+  .label .ctag:not(.manual), .stage .cap .vtags .ctag:not(.manual) { color: #FFFDF3; background: rgba(40,34,28,.58);
+    border-color: color-mix(in srgb, var(--tag-bg) 70%, transparent); }
+  .label .ctag:not(.manual) .more, .stage .cap .vtags .ctag:not(.manual) .more { color: inherit; }
+  /* 手動 tag mini chip（§11.6.4）：主題色實心，卡片／燈箱／長按工具列一律純顯示不帶 × */
   .ctag.manual { border: none; background: var(--tag-bg); color: var(--tag-bg-ink); font-weight: 600; text-shadow: none; }
   .ctag.manual .more { color: color-mix(in srgb, var(--tag-bg-ink) 62%, var(--tag-bg)); }
   /* 分級顯示（§11.4）：標準／寬大展開整排（full）、緊湊一顆彙整（brief）；觸控裝置一律彙整 */

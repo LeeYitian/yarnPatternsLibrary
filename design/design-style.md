@@ -35,19 +35,19 @@ Academia ／ 古典學院風（圖書館 ／ 古籍手稿氛圍），支援系�
 | `--ink` | `#3B342B` | `#F0EADB` | 主文字 |
 | `--muted` | `#766C5E` | `#B4AD9C` | 次要文字 |
 | `--line` | `#D4D3B7` | `#45483E` | 邊框 ／ 分隔線 |
-| `--accent` | `#FF9505` | `#D4B06E` | 互動色、focus、hover 邊框、本機來源 |
-| `--accent2` | `#566F61` | `#9AB9A6` | URL 來源標記 |
-| `--tag-bg` | `#687C92` | `#90A6BB` | tag 實心底色，與 URL 鼠尾草色區分 |
-| `--tag-bg-ink` | `#FFFDF3` | `#28251D` | tag 實心底上的文字 |
-| `--tag-ink` | `#4F6277` | `#B8C8D7` | 一般 tag 文字與輪廓 |
+| `--accent` | `#FF9505` | `#D4B06E` | 互動色、focus、hover 邊框 |
+| `--accent2` | `#496655` | `#9AB9A6` | URL 來源徽章與直條 |
+| `--tag-bg` | `#E6D6C1` | `#90A6BB` | tag 實心底色 |
+| `--tag-bg-ink` | `#594332` | `#28251D` | tag 實心底上的文字 |
+| `--tag-ink` | `#594332` | `#B8C8D7` | 一般 tag 文字 |
 | `--accent-ink` | `#3B342B` | `#28251D` | 互動色底上的文字與圖示 |
 | `--accent-text` | `#3B342B` | `#D4B06E` | 中性底上的互動文字 |
-| `--file-badge-bg` | `#756B58` | `#625C50` | PDF ／ 圖片類型徽章底色 |
-| `--file-badge-ink` | `#FFFDF3` | `#F0EADB` | 檔案類型徽章文字 |
+| `--file-badge-bg` | `#89622F` | `#D4B06E` | PDF ／ 圖片類型徽章與直條 |
+| `--file-badge-ink` | `#FFFDF3` | `#28251D` | 檔案類型徽章文字 |
 
 **底圖**：`body` 用多層 `radial-gradient`（館內燈光光暈）+ `linear-gradient(165deg, --bg1 → --bg2 → --bg3)`，`background-attachment: fixed`（捲動時背景固定）。
 
-**互動色 vs 區別色的角色分工**：`--accent` 是全站互動色；`--accent2` 標記 URL 來源；藍灰 `--tag-bg` 和 `--tag-ink` 專用於 tag。三種角色使用不同色相。
+**互動色與來源色**：`--accent` 是全站互動色；`--accent2` 標記 URL 來源；`--tag-bg` 和 `--tag-ink` 專用於 tag。亮色採燕麥紙標籤，暗色維持藍灰標籤。
 
 ---
 
