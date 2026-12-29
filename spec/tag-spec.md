@@ -138,8 +138,8 @@
 
 ### 7.3 自動 vs 手動 tag 的視覺區分（已定案）
 
-- 自動 tag＝綠 `--accent` **框線**、手動 tag＝藍 `--accent2` **實心**（§11.1）。避免使用者誤以為能刪自動 tag。
-- **同一 tag 既自動又手動時（T25）**：**手動優先，顯示藍實心**。卡片 chip 一律純顯示、**不帶 `×`**；刪除只發生在編輯彈窗，且在彈窗按 `×` 移除某手動 tag 後若它同時也是自動 tag，chip **不消失、退回綠框**並提示「已移除手動標籤，此標籤仍由資料夾『X』自動產生」（詳見 §11.6）。
+- 自動 tag＝`--accent` **框線**、手動 tag＝藍灰 `--tag-bg` **實心**（§11.1）。URL 來源使用鼠尾草色 `--accent2`，與手動 tag 分開。避免使用者誤以為能刪自動 tag。
+- **同一 tag 既自動又手動時（T25）**：**手動優先，顯示藍灰實心**。卡片 chip 一律純顯示、**不帶 `×`**；刪除只發生在編輯彈窗，且在彈窗按 `×` 移除某手動 tag 後若它同時也是自動 tag，chip **不消失、退回框線**並提示「已移除手動標籤，此標籤仍由資料夾『X』自動產生」（詳見 §11.6）。
 
 ---
 
@@ -185,7 +185,7 @@
 | T22 | 手動 tag 快取 | 既有 `kv` store **新增一個 key** `files`＝`[{path, tags:[]}]`，比照 `kv.urls`；**不新增 store、不升 IndexedDB 版本**。真相仍是 `files.md`（§6.1） |
 | T23 | 輸入介面 | chip 輸入元件（沿用 `.tag` badge 樣式）＋既有 tag 建議列（來源＝全庫 `tagStats` union，點選加入）。commit 只用 **Enter（擋 IME 組字中）＋blur**，**不用空白鍵**（與中文選字衝突）；Backspace 刪末顆；正規化 key 去重。URL 沿用同一 `openDialog` 加一欄；本機開新「編輯標籤」彈窗（§11.6） |
 | T24 | 本機編輯入口 | 本機卡片加「編輯標籤」動作（**標籤 icon、非鉛筆**，與 URL 卡「編輯＝改內容」區隔），**無刪除鈕**（刪不了實體檔）。桌面 hover 浮出、手機長按工具列左側放此鈕。唯讀語意＝檔案內容唯讀，`files.md` 標註不算改原檔（§6.3） |
-| T25 | 自動＋手動同 tag 顯示 | **手動優先（藍實心）**。卡片 chip 純顯示不帶 `×`；編輯彈窗按 `×` 移除某手動 tag 後若它也是自動 tag → chip 不消失、退回綠框並提示（§7.3、§11.6） |
+| T25 | 自動＋手動同 tag 顯示 | **手動優先（藍灰實心）**。卡片 chip 純顯示不帶 `×`；編輯彈窗按 `×` 移除某手動 tag 後若它也是自動 tag → chip 不消失、退回框線並提示（§7.3、§11.6） |
 | T26 | 篩選／卡片整合 | 一律改吃 `tagsOf(it)=union(auto, manual)` 去重；手動 tag 編輯後觸發卡片 chips＋篩選區重繪（比照 `applyFoldertag`）。彙整 chip `#x +N` 的 N 含手動；lead chip 取 `tagsOf` 首顆（自動在前、手動在後）。**原 T13「URL 必被濾出」作廢**（§7.1） |
 | T27 | onboarding | 手動 tag **折進既有「資料夾標籤」步驟**、放在**篩選區介紹之前**、**純說明（👀）不需操作**；**只說明「可手動加 tag」與「tag 存在 `files.md`／`links.md`」**，孤兒警語改放編輯彈窗小灰字（T21、§11.6.2）。不新增互動步驟、不升 onboarding 版本（§9a、`onboarding-spec.md` §9.1） |
 
@@ -266,14 +266,14 @@ A 模式對話框，標題「也能自己貼標籤」：
 
 ## 11. 設計規格（implementation-ready）
 
-> 本章由設計階段回填，供實作者直接對照。完整互動稿見專案內 `Tag Feature Designs.dc.html`；截圖存於 `spec-assets/`。所有值沿用 `design-style.md` 既有 token（`--accent #6dbd9f`、`--accent2 #84b6d6`、`--line`、`--card-solid #141f1c`、`--font-body/head/disp`、4px 圓角、`--t-base` ease-out）。**不引入新色、不引入無襯線字、任何元素不用 `backdrop-filter`/`filter`**。
+> 本章由設計階段回填，供實作者直接對照。完整互動稿見專案內 `Tag Feature Designs.dc.html`；截圖存於 `spec-assets/`。顏色沿用 `design-style.md` 的 `--accent`、`--accent2`、`--tag-bg`、`--tag-ink`、`--line`、`--card-solid` 等語意 token；字體使用 `--font-body/head/disp`、4px 圓角、`--t-base` ease-out。**不引入無襯線字、任何元素不用 `backdrop-filter`/CSS `filter`**。
 
 ### 11.0 核心設計決定
 
 | 項 | 決定 |
 | --- | --- |
 | 自動 tag 樣式 | 綠 `--accent`、**框線**風格（量大、每卡都有，框線讓畫廊不被色塊淹沒；綠色一眼即「網頁生成」） |
-| 手動 tag 樣式 | 藍 `--accent2`、**實心**風格（稀少、刻意，實心副色最醒目）。第一期僅示意；第二期編輯入口／輸入介面已定案，見 §11.6 |
+| 手動 tag 樣式 | 藍灰 `--tag-bg`、**實心**風格，與 URL 的鼠尾草色 `--accent2` 分開。第一期僅示意；第二期編輯入口／輸入介面已定案，見 §11.6 |
 | 共通 | 兩者皆帶 `#` 前綴、**不用 icon**、4px 圓角、中文走 `--font-body`（Cinzel 不含中文） |
 | folder→tag 開關 | 設定選單內 **inline toggle switch**，不另跳彈窗（見 §11.2） |
 | 卡片上的 tag | **C 分級顯示**（見 §11.4）：桌面標準/寬大卡展開整排；緊湊卡與手機卡一顆彙整 chip `#圍巾 +2`；完整清單一律在燈箱與長按工具列 |
@@ -310,8 +310,8 @@ A 模式對話框，標題「也能自己貼標籤」：
 /* 自動 tag：選中（篩選啟用）——加勾 + accent 底 */
 .tag.sel { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 20%,transparent); color:#d6f0e5; }
 .tag.sel::before { content:""; width:11px; height:11px; /* 用內嵌 ✓ svg，stroke var(--accent) */ }
-/* 手動 tag（未來）：實心藍，可刪 */
-.tag.manual { border:none; background:var(--accent2); color:#0a1614; font-weight:600; }
+/* 手動 tag（未來）：實心藍灰，可刪 */
+.tag.manual { border:none; background:var(--tag-bg); color:var(--tag-bg-ink); font-weight:600; }
 .tag.manual .x { display:none; } .tag.manual:hover .x, .tag.manual:focus-within .x { display:inline-flex; }
 ```
 - 自動 tag **無刪除鍵**（現算，關開關即消失，§3）；手動 tag 的 `×` 只在 hover/focus 浮現。
@@ -401,7 +401,7 @@ A 模式對話框，標題「也能自己貼標籤」：
 
 ### 11.6 手動 tag：編輯入口與輸入介面（第二期，已實作）
 
-沿用既有 design system（`.overlay` 對話框＝`design-style.md` §7.4、`.tag` chip＝§11.1、`--accent2` 藍實心＝手動），**不引入新色、不引入無襯線字、任何元素不用 `backdrop-filter`/`filter`**。
+沿用既有 design system（`.overlay` 對話框＝`design-style.md` §7.4、`.tag` chip＝§11.1、`--tag-bg` 藍灰實心＝手動），**不引入無襯線字、任何元素不用 `backdrop-filter`/CSS `filter`**。
 
 #### 11.6.1 編輯入口（T24）
 
@@ -438,7 +438,7 @@ A 模式對話框，標題「也能自己貼標籤」：
 </div>
 ```
 
-- **視覺**：chip 用 §11.1 的 `.tag`／`.tag.manual`（藍實心）；此處 chip 一律帶可刪 `×`（**編輯情境**，與卡片純顯示不同，§7.3）。
+- **視覺**：chip 用 §11.1 的 `.tag`／`.tag.manual`（藍灰實心）；此處 chip 一律帶可刪 `×`（**編輯情境**，與卡片純顯示不同，§7.3）。
 - **commit（成一顆 chip）只在**：按 **Enter**、或 **input 失焦（blur）**。**不用空白鍵 commit**——中文注音／拼音輸入時空白＝選字鍵，會把組字中的詞誤切。
 - **擋 IME 組字中**：`compositionstart`/`compositionend` 或 `event.isComposing` 為真時，Enter 不 commit（交給 IME 選字）。
 - **Backspace**：input 為空時按 Backspace 刪掉最後一顆 chip。
@@ -448,6 +448,6 @@ A 模式對話框，標題「也能自己貼標籤」：
 
 #### 11.6.4 卡片／篩選區與手動 tag 的整合（T25／T26）
 
-- `cardTagsHTML(it)` 改吃 `tagsOf(it)=union(auto, manual)`：自動綠框、手動藍實心；**卡片 chip 一律不帶 `×`**（純顯示）。彙整 chip `#x +N` 的 N 含手動；lead 取 `tagsOf` 首顆（自動在前、手動在後）。
-- 同一 key 既自動又手動 → **顯示藍實心（手動優先）**；於編輯彈窗按 `×` 移除該手動 tag 後，因自動仍在，chip **退回綠框不消失**，並 toast「已移除手動標籤，此標籤仍由資料夾『X』自動產生」。
-- 篩選區 `tagStats`／`renderFilterbar` 改吃 union；同 key 混合來源在篩選區 badge 亦以**手動優先（藍實心）**呈現，與卡片一致。
+- `cardTagsHTML(it)` 改吃 `tagsOf(it)=union(auto, manual)`：自動框線、手動藍灰實心；**卡片 chip 一律不帶 `×`**（純顯示）。彙整 chip `#x +N` 的 N 含手動；lead 取 `tagsOf` 首顆（自動在前、手動在後）。
+- 同一 key 既自動又手動 → **顯示藍灰實心（手動優先）**；於編輯彈窗按 `×` 移除該手動 tag 後，因自動仍在，chip **退回框線不消失**，並 toast「已移除手動標籤，此標籤仍由資料夾『X』自動產生」。
+- 篩選區 `tagStats`／`renderFilterbar` 改吃 union；同 key 混合來源在篩選區 badge 亦以**手動優先（藍灰實心）**呈現，與卡片一致。

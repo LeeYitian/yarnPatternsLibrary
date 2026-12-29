@@ -8,6 +8,31 @@ $("rechoose").onclick = () => { closeSettings(); rechooseFolder(); };
 $("search").oninput = () => applyFilter();   // 包一層：applyFilter 定義在較晚載入的 gallery.js，直接取值會 ReferenceError
 $("sizeBtn").onclick = cycleSize;
 $("slideBtn").onclick = () => openViewer(0);
+// 主題初始依系統偏好；手動切換後保存選擇，之後不再跟隨系統變動。
+const themeQuery = matchMedia("(prefers-color-scheme: dark)");
+let savedTheme = null;
+try { savedTheme = localStorage.getItem("wlib-theme"); } catch {}
+let followSystemTheme = savedTheme !== "light" && savedTheme !== "dark";
+function applyTheme(isDark) {
+  if (isDark) document.documentElement.dataset.theme = "dark";
+  else document.documentElement.removeAttribute("data-theme");
+  const themeBtn = $("themeBtn");
+  themeBtn.setAttribute("aria-pressed", String(isDark));
+  themeBtn.setAttribute("aria-label", isDark ? "切換為亮色模式" : "切換為暗色模式");
+  themeBtn.title = isDark ? "切換為亮色模式" : "切換為暗色模式";
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.content = isDark ? "#171A16" : "#F4F3E3";
+}
+applyTheme(document.documentElement.dataset.theme === "dark");
+themeQuery.addEventListener("change", (event) => {
+  if (followSystemTheme) applyTheme(event.matches);
+});
+$("themeBtn").onclick = () => {
+  followSystemTheme = false;
+  const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(nextTheme === "dark");
+  try { localStorage.setItem("wlib-theme", nextTheme); } catch {}
+};
 $("addUrlBtn").onclick = () => openDialog("add");
 $("sortBtn").onclick = () => {
   sortMode = sortMode === "time" ? "name" : "time";
