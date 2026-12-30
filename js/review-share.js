@@ -37,7 +37,10 @@ async function renderReviewShare() {
   $("reviewChoices").innerHTML = reviewThumbs.map(it => it.image ?
     `<label><img src="${it.image.src}" alt="" loading="lazy"><input type="checkbox" value="${it.id}" aria-label="分享縮圖 ${it.id + 1}" checked></label>` :
     '<span class="yr-missing">◇ 缺圖</span>').join("");
-  if (missing && missing < entries.length) toast(`有 ${missing} 張縮圖無法加入輸出，已用佔位圖標示。`, true);
+  const notices = [];
+  if (missing && missing < entries.length) notices.push(`有 ${missing} 張縮圖無法加入輸出，已用佔位圖標示。`);
+  if (!setupReviewVideo()) notices.push("此瀏覽器無法產生影片，仍可下載封面 PNG。");
+  if (notices.length) toast(notices.join("<br>"), true);
   updateReviewSelection(false);
 }
 
@@ -60,7 +63,7 @@ function updateReviewSelection(square) {
   $("reviewText").value = text;
   resetReviewCopy();
   reviewSelection = { stats, items, grouped, square, text };
-  $("reviewPNG").disabled = !stats.length && !items.length;
+  $("reviewVideo").disabled = $("reviewPNG").disabled = !stats.length && !items.length;
   reviewPaint = paintReviewPoster(reviewSelection).catch(() => null);
 }
 $("reviewPortrait").onclick = () => updateReviewSelection(false);
