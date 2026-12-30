@@ -81,7 +81,11 @@ function resolveUrlThumb(it) {
   if (id) return { direct: youtubeThumbUrl(id) };
   return { direct: "favicon.png", fallback: true };
 }
-function paintAllUrlThumbs() { for (const it of urls) paintUrlThumb(it); }
+function paintAllUrlThumbs() {
+  // 首頁還在逐張讀取快取時就進入回顧，等回首頁再載入外部縮圖。
+  if (reviewSnapshot) { reviewDeferredThumbs = paintAllUrlThumbs; return; }
+  for (const it of urls) paintUrlThumb(it);
+}
 async function paintUrlThumb(it) {
   if (!it._card) return;
   const src = resolveUrlThumb(it);
@@ -90,6 +94,10 @@ async function paintUrlThumb(it) {
   const cacheKey = urlThumbCacheKey(src.file);
   let cached = null; try { cached = await DB.get("thumbs", cacheKey); } catch (_) {}
   if (cached) { setCardImage(it, URL.createObjectURL(cached), false); return; }
+  if (reviewSnapshot) {
+    reviewDeferredThumbs ||= () => urls.filter(u => !u._thumbUrl).forEach(paintUrlThumb);
+    return;
+  }
   // 快取沒有才向 dirHandle 要授權讀磁碟（需使用者手勢，自動載入時可能拿不到 → 退 favicon）；
   // 讀到就順手補進快取，下次免授權。
   try {

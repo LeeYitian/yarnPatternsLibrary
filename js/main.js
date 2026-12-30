@@ -55,7 +55,7 @@ async function init() {
     showLibrary();
     render();
     // 直達回顧時延後畫廊上圖，避免背景抓 YouTube 或向資料夾要求讀取權限。
-    if (location.hash === REVIEW_HASH && allItems().some(inReviewYear)) reviewDeferredThumbs = true;
+    if (location.hash === REVIEW_HASH && allItems().some(inReviewYear)) reviewDeferredThumbs = fillThumbsFromCache;
     else fillThumbsFromCache();
     maybeSubfolderToast();
   } else showIntro();

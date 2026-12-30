@@ -7,7 +7,7 @@ const reviewPage = $("reviewPage"), reviewDialog = $("reviewDialog");
 const reviewMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const reviewNumber = n => n.toLocaleString("zh-Hant");
 const inReviewYear = it => new Date(itemTs(it)).getFullYear() === 2026;
-let reviewScanning = false, reviewDeferredThumbs = false, reviewLoaded = false;
+let reviewScanning = false, reviewDeferredThumbs = null, reviewLoaded = false;
 let reviewSeen = false, reviewSnapshot = null, reviewTrigger = null;
 
 function makeReviewSnapshot() {
@@ -133,7 +133,8 @@ function exitReview() {
   reviewPage.hidden = true;
   document.body.classList.remove("yr-open");
   reviewSnapshot = null;
-  if (reviewDeferredThumbs) { reviewDeferredThumbs = false; fillThumbsFromCache(); }
+  reviewDeferredThumbs?.();
+  reviewDeferredThumbs = null;
   reviewTrigger?.focus({ preventScroll: true });
   reviewReady();
 }
