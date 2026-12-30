@@ -272,15 +272,34 @@ summary { cursor:pointer; color:var(--accent-text); font-size:14px }
 .live.grouped b {position:relative;align-self:center;display:flex;align-items:center;gap:6px;font-weight:600}
 .live.grouped b:before,.live.grouped b:after {content:"";height:1px;width:12px;background:var(--sage)}
 .live.grouped .cluster:nth-child(even) {padding-top:10px}
-.live .piece {rotate:var(--turn,0deg)}
+.live .piece {rotate:var(--turn,0deg);overflow:visible}
 .piece {position:absolute;border:0;background:none;padding:0;display:block;overflow:hidden;border-radius:2px}
 .piece svg {display:block;width:100%;height:100%}
 .piece .missing {display:grid;place-items:center;width:100%;height:100%;border:1px dashed var(--muted)}
-.live .piece {box-shadow:0 2px 5px #30251a20}
-.live .piece::after {content:"";position:absolute;inset:0;background:linear-gradient(120deg,#fff0 10%,#fff9dcbb 45%,#ffdf8f66 72%,transparent);opacity:0;animation:shine 6s ease-out infinite;animation-delay:calc(var(--phase)*.85s);pointer-events:none}
+.tile-card {position:absolute;inset:0;display:flex;flex-direction:column}
+.tile-face {position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:3px;background:var(--surface);box-shadow:0 2px 5px #30251a20}
+[data-tile] {position:relative;display:block;flex:1;min-height:0;width:100%;border:0;border-radius:3px;padding:0;background:transparent;overflow:visible}
+.tile-face::before,.tile-face::after {content:"";position:absolute;inset:0;opacity:0;pointer-events:none}
+.tile-face::after {background:linear-gradient(120deg,#fff0 10%,#fff9dcbb 45%,#ffdf8f66 72%,transparent);animation:shine 6s ease-out infinite;animation-delay:calc(var(--phase)*.85s)}
 @keyframes shine {0%,30%,100%{opacity:0} 12%{opacity:.82}}
-.live .piece:is(:hover,[aria-pressed=true]) {outline:2px solid var(--accent);outline-offset:-2px}
-@media(prefers-reduced-motion:reduce){.live .piece::after{animation:none}}
+.tile-face::before {background:radial-gradient(circle at 15% 12%,#fffc,transparent 65%);transition:opacity .24s ease}
+.tile-summary {display:none}
+.live .expanded-tile {rotate:0deg;z-index:5}
+.expanded-tile .tile-card {background:var(--surface);padding:8px;border-radius:4px;outline:2px solid var(--accent);box-shadow:0 8px 26px #18160e55}
+.expanded-tile .tile-summary {display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;font-size:13px}
+.stage .tile-summary .btn {padding:8px 10px;flex:none;min-height:38px}
+.expanded-tile .tile-face::after {animation:none}
+.live .piece:has(:focus-visible) {z-index:6}
+.live [data-tile]:focus-visible {outline:2px solid var(--sage);outline-offset:2px}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .live .piece:not(.expanded-tile) .tile-face {transition:transform .24s ease-out}
+  .live .piece:not(.expanded-tile):hover .tile-face {transition-duration:90ms;transform:perspective(400px) rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg))}
+  .live .piece:not(.expanded-tile):hover .tile-face::before {opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+  .live .piece {rotate:none}
+  .tile-face::after {animation:none}
+}
 @container(max-width:600px){
   .stage h2,.stage .dialog h2 {font-size:24px}
   .stage .dialog {padding:22px 19px}
@@ -392,14 +411,7 @@ button.stat:hover,.stat[aria-expanded=true] {border-color:var(--accent)}
 .back {transform:rotateY(180deg)}
 [aria-pressed=true]>.front {transform:rotateY(-180deg)}
 [aria-pressed=true]>.back {transform:rotateY(0)}
-.live .piece {container-type:size;background:var(--surface)}
-.live .piece .back {font:600 min(24cqw,33cqh,15px)/1.25 var(--body);color:var(--sage)}
-.live .piece[aria-pressed=true]::after {display:none}
-@media(hover:hover) {
-  .live .piece:hover:not(.unflipped) .front {transform:rotateY(-180deg)}
-  .live .piece:hover:not(.unflipped) .back {transform:rotateY(0)}
-  .live .piece:hover::after {display:none}
-}
+.source .back small {font-weight:400;margin-top:5px}
 @media(prefers-reduced-motion:reduce){.front,.back{transition:none}}
 .settings .notice {position:relative;border:1px solid var(--line);padding:16px 20px;background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
 .settings .state-btn[aria-pressed=true],.btn.chosen {border-color:var(--accent);color:var(--accent-text);background:color-mix(in srgb,var(--accent) 14%,var(--surface));box-shadow:none;font-weight:600}

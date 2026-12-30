@@ -107,12 +107,12 @@ function cover(){
   <div class="stat-grid">
     <button class="stat source" data-flip aria-pressed="false" aria-label="年度項目 128，翻面查看來源">
       <span class="front"><span class="small-label">年度項目</span><strong>128</strong><small>查看來源 ↻</small></span>
-      <span class="back">PDF　72 筆<br>圖片　38 筆<br>網址　18 筆</span>
+      <span class="back">PDF　72 筆<br>圖片　38 筆<br>網址　18 筆<small>目前總館藏 386 筆</small></span>
     </button>
     <button class="stat" data-tags aria-controls="tag-list" aria-expanded="false" ${no?'disabled':''}>
       <span class="small-label">手動標籤</span><strong>${no?'—':tags.length}</strong><small>${no?'尚未建立':'展開全部 ⌄'}</small>
     </button>
-    <div class="stat"><span class="small-label">最常用標籤</span><strong class="tag-value">${absent?'—':topTag()}</strong>${absent?'<small>年度項目尚無標籤</small>':''}</div>
+    <div class="stat"><span class="small-label">最常用標籤</span><strong class="tag-value">${absent?'—':topTag()}</strong><small>${absent?'年度項目尚無標籤':'共使用 36 次'}</small></div>
     <div id="tag-list" class="tag-row panel ${tags.length>10?'wide':''}" hidden>${tags.map(t=>tag(t,true)).join('')}</div>
   </div>
   <div class="app-actions"><span class="muted">快照生成於 2026 年 12 月 29 日</span>${go("wall","去看看收藏牆",true)}</div></div>`;
@@ -180,7 +180,53 @@ const observer=new ResizeObserver(entries=>entries.forEach(({target})=>{
     Object.assign(b.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
     pack(b.lastElementChild);
   });
+  const active=target.querySelector('.expanded-tile');
+  if(active) placeZoom(active);
 }));
+// Keep the enlarged card near its original center, inside the wall even at group edges.
+function placeZoom(card){
+  const wall=card.closest('.live'),pile=card.parentElement;
+  const bounds=wall.getBoundingClientRect(),origin=pile.getBoundingClientRect();
+  const width=Math.min(bounds.width-8,Math.max(224,parseFloat(card.style.width)*1.8));
+  const height=Math.min(bounds.height-8,Math.max(250,parseFloat(card.style.height)*1.8+54));
+  function position(offset,center,size,limit){
+    return Math.max(4,Math.min(limit-size-4,offset+center-size/2))-offset;
+  }
+  const x=position(origin.left-bounds.left,parseFloat(card.style.left)+parseFloat(card.style.width)/2,width,bounds.width);
+  const y=position(origin.top-bounds.top,parseFloat(card.style.top)+parseFloat(card.style.height)/2,height,bounds.height);
+  Object.assign(card.querySelector('.tile-card').style,{
+    left:x-parseFloat(card.style.left)+'px',top:y-parseFloat(card.style.top)+'px',width:width+'px',height:height+'px'
+  });
+}
+// Measure the stationary button, never the tilted image inside it.
+const canTilt=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+document.addEventListener('pointermove',event=>{
+  if(event.pointerType!=='mouse'||!canTilt.matches)return;
+  const tile=event.target.closest('[data-tile][aria-expanded="false"]');
+  if(!tile)return;
+  const rect=tile.getBoundingClientRect();
+  const clamp=value=>Math.max(0,Math.min(1,value));
+  const x=clamp((event.clientX-rect.left)/rect.width);
+  const y=clamp((event.clientY-rect.top)/rect.height);
+  tile.style.setProperty('--pitch',((.5-y)*44)+'deg');
+  tile.style.setProperty('--yaw',((x-.5)*56)+'deg');
+});
+function toggleTile(card){
+  const current=document.querySelector('.expanded-tile');
+  if(current){
+    current.classList.remove('expanded-tile');
+    current.querySelector('.tile-card').removeAttribute('style');
+    current.querySelector('[data-tile]').setAttribute('aria-expanded','false');
+  }
+  if(!card)return;
+  const trigger=card.querySelector('[data-tile]');
+  if(current!==card){
+    card.classList.add('expanded-tile');
+    placeZoom(card);
+    trigger.setAttribute('aria-expanded','true');
+  }
+  trigger.focus({preventScroll:true});
+}
 function mosaic(ids,grouped,interactive=false){
   const groups=grouped?groupsFor(ids):[{ids,k:-1}];
   return '<div class="mosaic '+(interactive?'live ':'')+(grouped?'grouped':'')+'">'+groups.map(g=>{
@@ -188,10 +234,19 @@ function mosaic(ids,grouped,interactive=false){
       const missing=interactive && model.scene==='missing' && i%5===0;
       const key=g.k<0?i:100*(g.k+1)+i;
       const phase=g.k>=0?g.k:Math.max(0,categories.indexOf(tileTags[i][0]||"未分類"));
-      const elem=interactive?"button":"div";
+      const aspect=[.8,4/3,.8,1,.8,4/3][i%6];
+      if(!interactive)return `<div class="piece" data-aspect="${aspect}">${art(i)}</div>`;
       const labels=model.scene==='notags'||!tileTags[i].length?['尚無標籤']:tileTags[i];
       const face=missing?'<span class="missing">◇</span>':art(i);
-      return `<${elem} class="piece" data-aspect="${[.8,4/3,.8,1,.8,4/3][i%6]}" style="--phase:${phase}" ${interactive?`data-tile="${key}" aria-label="縮圖 ${i+1}，${labels.join("、")}" aria-pressed="false"`:""}>${interactive?`<span class="front">${face}</span><span class="back">${labels.join("<br>")}</span>`:face}</${elem}>`;
+      return `<div class="piece" data-aspect="${aspect}" style="--phase:${phase}">
+        <div class="tile-card">
+          <button data-tile="${key}" aria-label="縮圖 ${i+1}${missing?'，無法載入':''}，${labels.join("、")}" aria-expanded="false" aria-controls="summary-${key}"><span class="tile-face">${face}</span></button>
+          <div class="tile-summary" id="summary-${key}">
+            <div class="tag-row">${labels[0]==='尚無標籤'?'尚無標籤':labels.map(t=>tag(t,t!=='配件')).join('')}</div>
+            <button class="btn" data-collapse>收合</button>
+          </div>
+        </div>
+      </div>`;
     }).join('');
     return '<div class="cluster">'+(grouped?'<b>'+g.name+(interactive?' · '+g.ids.length:'')+'</b>':'')+'<div class="pile">'+tiles+'</div></div>';
   }).join('')+'</div>';
@@ -207,7 +262,7 @@ function wall(){
 }
 
 const selected=()=>allIds.filter(i=>model.thumbs[i]);
-const metrics=[["128","年度項目"],["386","目前館藏"],["棒針","最常用標籤"]];
+const metrics=[["128","年度項目"],["386","目前總館藏"],["棒針","最常用標籤"]];
 function poster(ratio,ids,stats,branded=false,grouped=false){
   return `<div class="poster ${ratio} ${ids.length?'':'numeric'}">
   <div class="poster-head">2026 · YEAR IN YARN<strong>我的織圖圖書館</strong></div>
@@ -223,7 +278,7 @@ function templates(){
   '</div><div class="timeline">'+['0–1 秒｜收藏全景','1–4 秒｜依標籤點亮','4–5 秒｜光效淡出','5–7 秒｜品牌與入口'].map(t=>'<div class="time-cell">'+t+'</div>').join('')+'</div></div>';
 }
 function shareText(){
-  return ['我的 2026 年度回顧有 128 筆項目。','圖書館目前有 386 筆收藏。','2026 年最常用標籤是「棒針」，共 36 筆。'].filter((_,i)=>model.stats[i]).join('')+
+  return ['我的 2026 年度回顧有 128 筆項目。','目前總館藏為 386 筆。','2026 年最常用標籤是「棒針」，共使用 36 次。'].filter((_,i)=>model.stats[i]).join('')+
     '\n\nYarn Patterns Library，收藏與整理你的編織靈感。\nhttps://yarn-patterns-library.vercel.app/\n追蹤創作者：https://www.threads.com/@ytsyarn';
 }
 function sharePreview(){
@@ -241,7 +296,7 @@ function sharePreview(){
   <div class="control-row"><span>比例</span>${['portrait','square'].map((r,i)=>`<button class="state-btn" data-ratio="${r}" aria-pressed="${model.ratio===r}">${i?'1:1':'9:16'}</button>`).join('')}</div>
   <label><input id="grouping" type="checkbox" ${model.grouping?'checked':''} ${count?'':'disabled'}>按標籤排列</label>
   ${count&&model.grouping?'<p class="notice">素材會顯示各區標籤名稱，可能公開資料夾名稱。請先核對預覽。</p>':''}
-  <h3>分享內容</h3><div class="check-list">${['年度項目數 · 128','目前館藏總數 · 386','最常用標籤 · 棒針（36 筆）'].map((t,i)=>`<label><input id="stat-${i}" type="checkbox" data-stat="${i}" ${model.stats[i]?'checked':''}>${t}</label>`).join('')}</div>
+  <h3>分享內容</h3><div class="check-list">${['年度項目數 · 128','目前總館藏 · 386','最常用標籤 · 棒針（共使用 36 次）'].map((t,i)=>`<label><input id="stat-${i}" type="checkbox" data-stat="${i}" ${model.stats[i]?'checked':''}>${t}</label>`).join('')}</div>
   ${available?`<div class="picker-head"><button data-action="expand" aria-expanded="${!!model.expanded}">${model.expanded?'▾':'▸'} 個別縮圖 · ${count} 張已選</button>
   <label><input type="checkbox" id="all" ${count===available?'checked':''}>全選</label></div>
   ${model.expanded?'<div class="thumb-choices">'+choices+'</div>':''}`:'<p class="muted">沒有可用縮圖，將以統計卡分享。</p>'}
@@ -272,7 +327,7 @@ const handoff={
  flow:[["路由","首頁 → #year-review → 封面 → 收藏牆 → 分享預覽。"],["返回","返回鍵回上一段，關閉回顧清除路由。"]],
  prompt:[["主操作","開始年度回顧。"],["關閉","稍後、× 或 Esc 直接回到首頁。"]],
  cover:[["主操作","點擊年度項目翻面查看來源。手動標籤可展開全部，超過 10 個時延伸至整列。"],["退出","回首頁或從封面返回。"]],
- wall:[["主操作","製作分享素材。"],["檢視","滑鼠移入暫時翻面，點擊或鍵盤選取固定背面，再次選取翻回。"],["返回","返回封面或回首頁。"]],
+ wall:[["滑鼠","高光固定在卡片左上方，游標越靠近邊緣傾斜越明顯。上下最大 22°、左右最大 28°，移出後 240 毫秒歸位。"],["檢視","點擊、輕觸或以 Tab 聚焦後按 Enter 或空白鍵，在卡片內放大已存縮圖並顯示標籤。再次選取、按收合或 Esc 關閉。不開啟原始檔。"],["返回","返回封面或回首頁。"]],
  share:[["主操作","下載影片、下載 PNG、複製個人化文案。"],["返回","頁首返回收藏牆，保留設定。回首頁退出。"]],
  states:[["關閉","取消、× 或 Esc 回預覽。"],["恢復","依錯誤提供重試、替代格式或手動複製。"]],
  templates:[["比例","在分享預覽選擇 9:16 或 1:1。"],["備援","網站與 Threads QR 都需載入。載入失敗可重試，仍可複製文案。"]],
@@ -387,13 +442,9 @@ document.addEventListener('click',e=>{
   } else if(d.flip!==undefined){
     const back=b.getAttribute('aria-pressed')==='false';
     b.setAttribute('aria-pressed',back);
-    b.setAttribute('aria-label',back?'PDF 72 筆，圖片 38 筆，網址 18 筆，翻回正面':'年度項目 128，翻面查看來源');
-  } else if(d.tile!==undefined){
-    const active=b.getAttribute('aria-pressed')==='true';
-    document.querySelectorAll('[data-tile][aria-pressed=true]').forEach(tile=>tile.setAttribute('aria-pressed','false'));
-    b.setAttribute('aria-pressed',!active);
-    b.classList.toggle('unflipped',active);
-    if(active)b.addEventListener('pointerleave',()=>b.classList.remove('unflipped'),{once:true});
+    b.setAttribute('aria-label',back?'PDF 72 筆，圖片 38 筆，網址 18 筆，目前總館藏 386 筆，翻回正面':'年度項目 128，翻面查看來源');
+  } else if(d.tile!==undefined || d.collapse!==undefined){
+    toggleTile(b.closest('.piece'));
   } else if(d.action)action(d.action);
 });
 document.addEventListener('change',e=>{
@@ -406,7 +457,12 @@ document.addEventListener('change',e=>{
   if(model.chapter==='share' && !model.unavailable.length)model.scene=selected().length?'normal':'clear';
   render(true);
 });
+document.addEventListener('focusin',e=>{
+  const current=document.querySelector('.expanded-tile');
+  if(current&&!current.contains(e.target))toggleTile(null);
+});
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && e.target.closest('.expanded-tile'))toggleTile(e.target.closest('.expanded-tile'));
   if(e.key==='Escape' && model.chapter==='prompt' && model.scene==='show') action('prompt-later');
 });
 let savedTheme;
