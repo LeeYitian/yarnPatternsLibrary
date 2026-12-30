@@ -78,6 +78,13 @@ async function loadFolder(handle, forcePick, feedback) {
   // 讀 links.md → parse → urls（含災難復原，spec §6.3 步驟3、§7）
   status.textContent = "讀取 links.md…";
   urls = await loadUrls();
+  let thumbNotice = "";
+  try {
+    if (await migrateYouTubeThumbs()) thumbNotice = youtubeThumbNotice;
+  } catch (e) {
+    console.warn("[lib] 舊 YouTube 縮圖轉換未完成：", e);
+    thumbNotice = "YouTube 縮圖未能保存，請確認資料夾可寫入後重新整理。";
+  }
   // 讀 files.md → parse → filesMap（本機檔案的手動 tag；只讀不寫，含災難復原，tag-spec §6.1）
   filesMap = await loadFiles();
 
@@ -106,8 +113,9 @@ async function loadFolder(handle, forcePick, feedback) {
       if (movedL) parts.push(`移動 ${movedL}`);
       msg += `<br>（${parts.join("、")}）`;
     }
-    toast(msg);
+    toast(thumbNotice ? msg + "<br>" + thumbNotice : msg, !!thumbNotice);
   }
+  else if (thumbNotice) toast(thumbNotice, true);
 }
 
 // 移動偵測（subfolder-spec §5.6）：消失與新出現的項目用「檔名+size+lastModified」簽章一對一配對。

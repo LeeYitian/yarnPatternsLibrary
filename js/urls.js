@@ -72,17 +72,14 @@ function detectPlatform(url) {
   return null;
 }
 
-// ---- 縮圖來源優先序（spec §5.1）：thumb 欄位 → YouTube → fallback favicon ----
+// ---- URL 縮圖統一使用本機檔案，尚未轉換的舊資料先顯示網站 icon ----
 function resolveUrlThumb(it) {
   const t = (it.thumb || "").trim();
-  if (t.startsWith("youtube:")) return { direct: youtubeThumbUrl(t.slice(8)) };
   if (t.startsWith("thumbs/"))  return { file: t };
-  const id = parseYouTubeId(it.url);
-  if (id) return { direct: youtubeThumbUrl(id) };
   return { direct: "favicon.png", fallback: true };
 }
 function paintAllUrlThumbs() {
-  // 首頁還在逐張讀取快取時就進入回顧，等回首頁再載入外部縮圖。
+  // 首頁還在逐張讀取快取時就進入回顧，等回首頁再載入網址縮圖。
   if (reviewSnapshot) { reviewDeferredThumbs = paintAllUrlThumbs; return; }
   for (const it of urls) paintUrlThumb(it);
 }
@@ -115,9 +112,7 @@ function setCardImage(it, src, fallback) {
   it._thumbUrl = src;
   const t = it._card && it._card.querySelector(".thumb"); if (!t) return;
   t.classList.toggle("is-fallback", !!fallback);
-  const existing = t.querySelector("img");
-  if (existing) { existing.src = src; t.querySelector(".spin")?.remove(); return; }
-  const img = new Image();
+  const img = t.querySelector("img") || new Image();
   img.onload = () => { t.querySelector(".spin")?.remove(); t.querySelector(".ph")?.remove();
     if (!t.querySelector("img")) t.insertBefore(img, t.querySelector(".badge")); };
   img.onerror = () => { if (!fallback) setCardImage(it, "favicon.png", true);
@@ -142,12 +137,65 @@ const thumbPathFor = async url => "thumbs/" + (await sha1hex(url)).slice(0, 12) 
 const urlThumbCacheKey = path => "urlthumb:" + path;
 // 壓縮上傳縮圖 → 寫進資料夾 thumbs/（持久真相）+ 存進 IndexedDB（顯示快取，
 // 讓 cache-first 開 app 不必資料夾授權就能顯示，否則重整後會退成 favicon）。回傳 thumb 路徑。
-async function saveUploadedThumb(url, blob) {
+async function saveUploadedThumb(url, blob, handle = dirHandle) {
   const path = await thumbPathFor(url);
   const webp = await processThumbBlob(blob);
-  await writeThumbFile(dirHandle, path, webp);
+  await writeThumbFile(handle, path, webp);
   try { await DB.set("thumbs", urlThumbCacheKey(path), webp); } catch (e) { console.warn("[lib] 縮圖寫入快取失敗（忽略）：", e); }
   return path;
+}
+
+// 自動縮圖和貼圖共用壓縮、檔案與快取流程。網路／圖片錯誤不阻擋收藏，
+// 寫檔失敗則交給既有儲存錯誤流程，避免把權限或磁碟問題誤認成下載失敗。
+const youtubeThumbNotice = "YouTube 縮圖下載失敗，已改用網站圖示。需要縮圖的話，請編輯收藏並自行貼上圖片。";
+async function saveYouTubeThumb(url, handle = dirHandle) {
+  let blob;
+  try {
+    const response = await fetch(youtubeThumbUrl(parseYouTubeId(url)), {
+      mode: "cors", credentials: "omit", signal: AbortSignal.timeout(10000)
+    });
+    if (!response.ok) throw new Error("縮圖下載失敗");
+    blob = await response.blob();
+    const bmp = await createImageBitmap(blob);
+    bmp.close();
+  } catch (e) {
+    console.warn("[lib] YouTube 縮圖無法下載或解碼：", e);
+    return { thumb: "favicon.png", failed: true };
+  }
+  return { thumb: await saveUploadedThumb(url, blob, handle), failed: false };
+}
+
+// 只在使用者選取／重新整理資料夾時轉換舊收藏，不在年度回顧讀原檔或抓遠端圖。
+async function migrateYouTubeThumbs() {
+  const pending = urls.filter(it => parseYouTubeId(it.url) && (!it.thumb || it.thumb.startsWith("youtube:")));
+  if (!pending.length || !await ensureWrite(dirHandle)) return 0;
+  const handle = dirHandle, updates = [];
+  let next = 0;
+  async function worker() {
+    while (next < pending.length && dirHandle === handle) {
+      const it = pending[next++];
+      const result = await saveYouTubeThumb(it.url, handle);
+      updates.push({ url: it.url, before: it.thumb, ...result });
+    }
+  }
+  await Promise.all(Array.from({ length: 3 }, worker));
+  if (dirHandle !== handle) return 0;
+  const { entries } = await reparseForWrite();
+  let failed = 0, changed = false;
+  for (const update of updates) {
+    const entry = entries.find(it => it.url === update.url && it.thumb === update.before);
+    if (!entry) continue;    // 保留等待下載期間的外部修改
+    entry.thumb = update.thumb;
+    entry._extra["thumb-source"] = "youtube:" + parseYouTubeId(entry.url);
+    failed += Number(update.failed);
+    changed = true;
+  }
+  if (changed) {
+    await writeText(handle, "links.md", serializeLinks(entries));
+    urls = entries.map(hydrateUrl);
+    await persistUrls(urls);
+  }
+  return failed;
 }
 
 // ---- 檔案 IO（原子寫：temp + rename；spec §3） ----
@@ -285,24 +333,39 @@ async function reparseForWrite() {
 async function saveNewUrl({ url, title, thumbBlob, tags }) {
   if (!dirHandle) { toast("請先選擇一個資料夾再收藏網址。", true); return false; }
   if (!await ensureWrite(dirHandle)) { toast("需要資料夾的寫入權限才能儲存。", true); return false; }
-  let thumbField = "";
+  let thumbField = "", failed = false;
+  const extra = {};
   if (thumbBlob) { thumbField = await saveUploadedThumb(url, thumbBlob); }
-  else { const id = parseYouTubeId(url); if (id) thumbField = "youtube:" + id; }
+  else if (parseYouTubeId(url)) {
+    const result = await saveYouTubeThumb(url);
+    thumbField = result.thumb; failed = result.failed;
+    extra["thumb-source"] = "youtube:" + parseYouTubeId(url);
+  }
   const { entries } = await reparseForWrite();
-  entries.push({ url, title: title || "", thumb: thumbField, added: todayStr(), tags: Array.isArray(tags) ? tags : [], _extra: {} });
+  entries.push({ url, title: title || "", thumb: thumbField, added: todayStr(), tags: Array.isArray(tags) ? tags : [], _extra: extra });
   await writeText(dirHandle, "links.md", serializeLinks(entries));
   urls = entries.map(hydrateUrl);
   await persistUrls(urls);
   showLibrary(); render(); paintAllUrlThumbs();
   reviewReady();
-  return true;
+  return { thumbFailed: failed };
 }
 async function saveEditUrl(orig, { url, title, thumbBlob, tags }) {
   if (!await ensureWrite(dirHandle)) { toast("需要資料夾的寫入權限才能儲存。", true); return false; }
-  let thumbField = orig.thumb || "";
-  if (thumbBlob) { thumbField = await saveUploadedThumb(url, thumbBlob); }
-  else if (url !== orig.url && (!thumbField || thumbField.startsWith("youtube:"))) {
-    const id = parseYouTubeId(url); thumbField = id ? "youtube:" + id : "";    // 改 URL 後重算自動縮圖；上傳檔則保留舊檔不刪（spec §6.5 步驟2）
+  let thumbField = orig.thumb || "", failed = false;
+  const extra = { ...orig._extra };
+  if (thumbBlob) {
+    thumbField = await saveUploadedThumb(url, thumbBlob);
+    delete extra["thumb-source"];
+  } else if ((url !== orig.url && (!thumbField || thumbField === "favicon.png" || extra["thumb-source"]?.startsWith("youtube:"))) ||
+      thumbField.startsWith("youtube:") || (!thumbField && parseYouTubeId(url))) {
+    delete extra["thumb-source"];
+    thumbField = "";
+    if (parseYouTubeId(url)) {
+      const result = await saveYouTubeThumb(url);
+      thumbField = result.thumb; failed = result.failed;
+      extra["thumb-source"] = "youtube:" + parseYouTubeId(url);
+    }
   }
   const { entries } = await reparseForWrite();
   const idx = entries.findIndex(e => e.url === orig.url);
@@ -310,14 +373,17 @@ async function saveEditUrl(orig, { url, title, thumbBlob, tags }) {
     toast("此條目已被外部修改或刪除，請確認後重做。已為你重新整理顯示。", true);
     await start(false); return false;
   }
-  entries[idx] = { url, title: title || "", thumb: thumbField, added: entries[idx].added || orig.added || todayStr(), tags: Array.isArray(tags) ? tags : (entries[idx].tags || []), _extra: entries[idx]._extra || {} };   // 手動 tag 來自對話框 chip 輸入（§6.2）
+  const metadata = { ...entries[idx]._extra };
+  delete metadata["thumb-source"];
+  if (extra["thumb-source"]) metadata["thumb-source"] = extra["thumb-source"];
+  entries[idx] = { url, title: title || "", thumb: thumbField, added: entries[idx].added || orig.added || todayStr(), tags: Array.isArray(tags) ? tags : (entries[idx].tags || []), _extra: metadata };   // 手動 tag 來自對話框 chip 輸入（§6.2）
   await writeText(dirHandle, "links.md", serializeLinks(entries));
   urls = entries.map(hydrateUrl);
   await persistUrls(urls);
   render(); paintAllUrlThumbs();
   refreshCardTags(); renderFilterbar();   // tag 可能變動 → 重畫該卡 chips 與篩選區（§11.6.4）
   reviewReady();
-  return true;
+  return { thumbFailed: failed };
 }
 async function doDeleteUrl(orig) {
   if (!await ensureWrite(dirHandle)) { toast("需要資料夾的寫入權限才能刪除。", true); return; }
@@ -373,7 +439,8 @@ $("dlgSave").onclick = async () => {
       : await saveNewUrl({ url, title, thumbBlob: stagedThumbBlob, tags });
     if (ok) {
       if (dlgMode !== "edit") document.dispatchEvent(new Event("wlib:urladded"));   // onboarding Step 4-4：寫入成功自動推進
-      hideOverlay("urlDialog"); toast(dlgMode === "edit" ? "已更新這筆收藏。" : "已新增收藏。");
+      hideOverlay("urlDialog");
+      toast(ok.thumbFailed ? youtubeThumbNotice : (dlgMode === "edit" ? "已更新這筆收藏。" : "已新增收藏。"), ok.thumbFailed);
     }
   } catch (e) { console.warn("[lib] 儲存 URL 失敗：", e); toast("儲存失敗：" + (e && e.message ? e.message : e), true); }
   finally { btn.disabled = false; btn.textContent = prev; }

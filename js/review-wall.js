@@ -15,10 +15,10 @@ function loadReviewThumbs(snapshot) {
   async function worker() {
     while (snapshot === reviewSnapshot && next < list.length) {
       const it = list[next++];
-      if (!it.key) continue;
       try {
-        const blob = await DB.get("thumbs", it.key);
-        if (snapshot !== reviewSnapshot || !(blob instanceof Blob)) continue;
+        const blob = it.key && await DB.get("thumbs", it.key);
+        if (!(blob instanceof Blob)) throw new Error("沒有縮圖快取");
+        if (snapshot !== reviewSnapshot) continue;
         const img = new Image();
         img.src = URL.createObjectURL(blob);
         try {
@@ -29,7 +29,17 @@ function loadReviewThumbs(snapshot) {
         } finally {
           if (!it.image) URL.revokeObjectURL(img.src);
         }
-      } catch (_) {}    // 缺圖或解碼失敗，牆上保留佔位
+      } catch (_) {    // URL 和畫廊一樣退回網站 icon，本機檔案保留佔位
+        if (it.type === "url" && snapshot === reviewSnapshot) {
+          try {
+            const img = await reviewImage("favicon.png");
+            if (snapshot === reviewSnapshot) {
+              it.image = img;
+              it.aspect = img.naturalWidth / img.naturalHeight;
+            }
+          } catch (_) {}
+        }
+      }
     }
   }
   reviewLoading = Promise.all(Array.from({ length: 4 }, worker)).then(() => {
@@ -41,7 +51,7 @@ function clearReviewWall() {
   collapseReviewTile();
   reviewMosaic.replaceChildren();
   reviewWalls.clear();
-  for (const it of reviewThumbs) if (it.image) URL.revokeObjectURL(it.image.src);
+  for (const it of reviewThumbs) if (it.image?.src.startsWith("blob:")) URL.revokeObjectURL(it.image.src);
   reviewThumbs = [];
   reviewLoading = null;
   reviewByTag = false;

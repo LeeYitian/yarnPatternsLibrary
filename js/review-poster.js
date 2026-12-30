@@ -23,7 +23,7 @@ async function reviewImage(file) {
   if (location.protocol === "file:") await loadReviewLocalArt();
   if (!reviewArt.has(file)) {
     const img = new Image();
-    img.src = window.reviewLocalAssets?.[file] || "assets/" + file;
+    img.src = window.reviewLocalAssets?.[file] || (file === "favicon.png" ? file : "assets/" + file);
     reviewArt.set(file, img.decode().then(() => img).catch(e => { reviewArt.delete(file); throw e; }));
   }
   return reviewArt.get(file);
