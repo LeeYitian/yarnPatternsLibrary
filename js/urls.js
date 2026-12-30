@@ -286,6 +286,7 @@ async function saveNewUrl({ url, title, thumbBlob, tags }) {
   urls = entries.map(hydrateUrl);
   await persistUrls(urls);
   showLibrary(); render(); paintAllUrlThumbs();
+  reviewReady();
   return true;
 }
 async function saveEditUrl(orig, { url, title, thumbBlob, tags }) {
@@ -307,6 +308,7 @@ async function saveEditUrl(orig, { url, title, thumbBlob, tags }) {
   await persistUrls(urls);
   render(); paintAllUrlThumbs();
   refreshCardTags(); renderFilterbar();   // tag 可能變動 → 重畫該卡 chips 與篩選區（§11.6.4）
+  reviewReady();
   return true;
 }
 async function doDeleteUrl(orig) {
@@ -325,6 +327,7 @@ async function doDeleteUrl(orig) {
   urls = entries.map(hydrateUrl);
   await persistUrls(urls);
   showLibrary(); render(); paintAllUrlThumbs();
+  reviewReady();
   toast(`已刪除「${escapeHtml(displayName(hydrateUrl(removed)))}」，顯示已同步。`);
 }
 

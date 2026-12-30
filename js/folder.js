@@ -18,6 +18,14 @@ async function start(forcePick, feedback) {
   let handle;
   try { handle = await getHandle(forcePick); } catch (e) { return; }
 
+  // 掃描、教學與快取寫入可能交錯，完成後才檢查年度回顧入口。
+  reviewScanning = true;
+  $("yearReviewBtn").hidden = true;
+  try { await loadFolder(handle, forcePick, feedback); }
+  finally { reviewScanning = false; reviewReady(); }
+}
+
+async function loadFolder(handle, forcePick, feedback) {
   // 舊狀態快照：供「重新整理」差異統計與移動偵測（spec §11.1.2、subfolder-spec §5.6）。
   // key 用 path（無 path 的舊快取 fallback 檔名）：子資料夾後不同資料夾可能有同名檔（subfolder-spec §2.2）。
   const oldItems = items.map(it => ({ path: it.path || it.name, name: it.name, size: it.size, lastModified: it.lastModified }));

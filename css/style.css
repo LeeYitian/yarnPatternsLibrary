@@ -1005,3 +1005,101 @@
     border-color: var(--accent);
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 38%, transparent), var(--shadow-lg);
   }
+
+  /* ---------- 年度回顧：全版頁、提示與封面 ---------- */
+  body.yr-open, body:has(#reviewDialog[open]) { overflow: hidden; }
+  body.yr-open > :is(header, main, footer, .dock, .filterbar, #obUpgrade) { visibility: hidden; }
+  #reviewPage {
+    position: fixed; inset: 0; z-index: 30; overflow: auto; overscroll-behavior: contain;
+    background: var(--page-bg); background-attachment: fixed;
+  }
+  #reviewPage [hidden] { display: none; }
+  #reviewDialog {
+    width: min(520px, 100% - 32px); max-width: none; max-height: none; padding: 0;
+    background: transparent; border: 0; color: var(--ink); overflow: visible;
+  }
+  #reviewDialog[open] { animation: fade var(--t-base) ease-out; }
+  #reviewDialog::backdrop { background: var(--ob-mask); }
+  #reviewDialog .dialog { max-height: 90dvh; }
+  #reviewDialog h3 { margin: 6px 0 16px; }
+  #reviewDialog .yr-actions { justify-content: flex-start; margin: 24px 0 4px; }
+  #reviewMessage { white-space: pre-line; }
+  .yr-close {
+    position: absolute; top: 8px; right: 8px; width: 36px; height: 36px;
+    color: var(--muted); background: none; border: 0; font-size: 22px; cursor: pointer;
+  }
+  .yr-close:hover { color: var(--accent); }
+  .yr-label { font: 500 12px/1.5 var(--font-disp); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  .yr-bar {
+    display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 5;
+    padding: 12px var(--gutter); background: var(--bg1); border-bottom: 1px solid var(--line);
+  }
+  .yr-bar .yr-label { display: flex; align-items: center; gap: 10px; margin-right: auto; color: var(--ink); }
+  .yr-bar img { width: 28px; }
+  .yr-bar .btn { padding: 8px 12px; }
+  #reviewStep, #reviewDate { font-size: 14px; color: var(--muted); }
+  .yr-page { width: min(1060px, 100% - 2 * var(--gutter)); margin: auto; padding: 32px 0; animation: fade var(--t-base) ease-out; }
+  .yr-page h2 { font: 500 30px/1.35 var(--font-head); margin: 0; }
+  .yr-page h2:focus, #reviewTitle:focus { outline: none; box-shadow: none; }
+  .yr-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+  :is(#reviewPage, #reviewDialog) .btn, #yearReviewBtn { backdrop-filter: none; filter: none; }
+  :is(#reviewPage, #reviewDialog) .btn.primary::before, :is(#reviewPage, #reviewDialog) .btn.primary::after {
+    /* file:// 不允許外部 SVG mask，直接使用透明底花飾。 */
+    width: 28px; background: url("../assets/yearly-review/button-flourish.svg") center / contain no-repeat;
+  }
+  .yr-hero { display: grid; grid-template-columns: 1.07fr .93fr; align-items: center; margin-bottom: 20px; }
+  .yr-hero .yr-label::before {
+    content: ""; display: inline-block; width: 28px; height: 1px; margin-right: 10px; vertical-align: middle; background: var(--accent);
+  }
+  .yr-hero h2 { font-size: clamp(32px, 5vw, 52px); margin-top: 16px; line-height: 1.26; letter-spacing: .04em; }
+  .yr-hero em { font-style: normal; color: var(--accent); }
+  .yr-hero img { display: block; width: 100%; aspect-ratio: 370/300; object-fit: contain; }
+  .yr-hero picture { width: min(100%, 44vh, 410px); justify-self: center; }
+  .yr-stats { display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: 16px; }
+  .yr-stat {
+    min-width: 0; min-height: 170px; position: relative; text-align: left; padding: 20px;
+    font: 500 14px/1.5 var(--font-body); color: var(--muted); overflow-wrap: anywhere;
+    background: var(--card-solid) var(--art) no-repeat right bottom / auto min(80%, 13vw, 152px);
+    border: 1px solid var(--line); border-radius: 4px; box-shadow: var(--shadow); transition: border-color var(--t-fast) ease-out;
+  }
+  button.yr-stat { display: flex; flex-direction: column; align-items: flex-start; }
+  button.yr-stat:enabled { cursor: pointer; }
+  button.yr-stat:enabled:hover, .yr-stat[aria-expanded=true] { border-color: var(--accent); }
+  .yr-stat strong { display: block; font: 600 46px/1.25 var(--font-head); color: var(--ink); margin: 4px 0; }
+  .yr-stat small { display: block; font-size: 13px; color: var(--accent); }
+  #reviewSource { padding: 0; --art: none; }
+  #reviewManual { --art: url("../assets/yearly-review/card-manual-tags.webp"); }
+  #reviewTop { --art: url("../assets/yearly-review/card-top-tag.webp"); padding-right: 42%; }
+  #reviewTop strong { font-size: clamp(19px, 2.2vw, 29px); line-height: 1.4; }
+  .yr-front, .yr-back {
+    position: absolute; inset: 0; padding: 20px; backface-visibility: hidden; transition: transform .35s ease-out;
+  }
+  .yr-front { background: url("../assets/yearly-review/card-items.webp") no-repeat right bottom / auto min(80%, 13vw, 152px); }
+  .yr-back { text-align: center; color: var(--ink); font-size: 16px; line-height: 1.9; transform: rotateY(180deg); }
+  .yr-back small { margin-top: 5px; }
+  [aria-pressed=true] > .yr-front { transform: rotateY(-180deg); }
+  [aria-pressed=true] > .yr-back { transform: rotateY(0); }
+  .yr-tags { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+  .yr-tags .ctag { max-width: 100%; white-space: normal; overflow-wrap: anywhere; font-size: 13px; }
+  #reviewTags { grid-column: 2; }
+  #reviewTags.wide { grid-column: 1/-1; }
+  @media (max-width: 600px) {
+    .yr-bar { padding-block: 10px; gap: 10px; }
+    .yr-bar .yr-label { font-size: 10px; letter-spacing: .08em; gap: 6px; }
+    .yr-page { padding: 16px 0 28px; }
+    .yr-page h2, #reviewDialog h3 { font-size: 24px; }
+    .yr-hero { grid-template-columns: 1fr; }
+    .yr-hero > * { grid-area: 1/1; }
+    .yr-hero > div { z-index: 1; }
+    .yr-hero .yr-label { font-size: 10px; }
+    .yr-hero h2 { font-size: clamp(26px, 7.6vw, 36px); }
+    .yr-hero picture { width: 79%; justify-self: end; mask-image: linear-gradient(to right, transparent 8%, #0003 40%, #000 78%); }
+    .yr-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .yr-stat, .yr-front { padding: 14px; background-size: auto min(55%, 24vw); }
+    .yr-back { padding: 18px 4px; }
+    .yr-stat strong { font-size: 36px; }
+    #reviewTop { grid-column: 1/-1; min-height: 112px; background-size: auto 88px; }
+    #reviewTags { grid-row: 2; grid-column: 1/-1; }
+    #reviewCover .yr-actions, #reviewDialog .yr-actions { flex-direction: column; align-items: stretch; }
+    :is(#reviewPage, #reviewDialog) .btn.primary::before, :is(#reviewPage, #reviewDialog) .btn.primary::after { width: 22px; }
+  }

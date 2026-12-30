@@ -94,9 +94,9 @@ function refreshCardTags() {
 let selectedTags = new Set();
 
 // 全庫 tag 統計：正規化 key → { display: 出現次數較多的原樣（平手取先掃到，T11）, count }
-function tagStats() {
+function tagStats(list = allItems()) {
   const m = new Map();
-  for (const it of allItems()) {                    // 含 URL：手動 tag 上線後 URL 也可能有 tag（§11.6.4）
+  for (const it of list) {                         // 年度回顧傳入當年子集，畫廊仍統計全庫。
     for (const d of tagsOfDetailed(it)) {
       const k = tagKey(d.name);
       let e = m.get(k);
