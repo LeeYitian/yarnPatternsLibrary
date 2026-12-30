@@ -88,21 +88,32 @@ function openReview() {
   else if (history.state?.review == null) history.replaceState({ review: 0, depth: 0 }, "", REVIEW_HASH);
   reviewSnapshot = makeReviewSnapshot();
   renderReviewCover(reviewSnapshot);
+  loadReviewThumbs(reviewSnapshot);
   document.body.classList.add("yr-open");
   reviewPage.hidden = false;
   showReviewStep(history.state.review);
 }
 
+function nextReviewStep(step) {
+  history.pushState({ review: step, depth: history.state.depth + 1 }, "", REVIEW_HASH);
+  showReviewStep(step);
+}
+$("reviewToWall").onclick = () => nextReviewStep(1);
+$("reviewToCover").onclick = () => history.back();
+
 function showReviewStep(step) {
+  collapseReviewTile();
   const pages = reviewPage.querySelectorAll(".yr-page");
   pages.forEach((el, i) => { el.hidden = i !== step; });
   $("reviewStep").textContent = `${step + 1} / ${pages.length}`;
   reviewPage.scrollTop = 0;
   pages[step].querySelector("h2").focus({ preventScroll: true });
+  if (step === 1) renderReviewWall();
 }
 
 function exitReview() {
   if (reviewDialog.open) closeReviewDialog();
+  clearReviewWall();
   hideToast();
   reviewPage.hidden = true;
   document.body.classList.remove("yr-open");
