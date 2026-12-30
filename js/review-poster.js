@@ -29,12 +29,12 @@ async function reviewImage(file) {
   return reviewArt.get(file);
 }
 
+const reviewFont = (size, bold) => `${bold ? 600 : 400} ${size}px "Cormorant Garamond", "Noto Serif TC", "Microsoft JhengHei", serif`;
 function reviewLabel(ctx, text, x, y, size, width, bold = false) {
-  const font = s => `${bold ? 600 : 400} ${s}px "Cormorant Garamond", "Noto Serif TC", "Microsoft JhengHei", serif`;
-  ctx.font = font(size);
+  ctx.font = reviewFont(size, bold);
   const measured = ctx.measureText(text).width;
   if (measured > width) {
-    ctx.font = font(Math.max(size * .68, size * width / measured));
+    ctx.font = reviewFont(Math.max(size * .68, size * width / measured), bold);
     const chars = Array.from(text);
     if (ctx.measureText(text).width > width) {
       let end = Math.min(chars.length, Math.ceil(width / size * 5));
@@ -66,8 +66,19 @@ function drawReviewStats(ctx, stats, top, bottom, numeric) {
     if (stats.length > 1) row(stats.slice(1), top + h * .72, Math.min(132, h * .16));
     return;
   }
-  // 有縮圖時統計排成單行，保留面積給收藏牆。
-  reviewLabel(ctx, stats.map(s => s.summary).join("、"), 540, top + 32, 38, 850, true);
+  // 依字寬分配單行空間，只在已選的統計之間畫分隔線。
+  const gap = 32, available = 850 - gap * (stats.length - 1);
+  ctx.font = reviewFont(38, true);
+  const widths = stats.map(s => ctx.measureText(s.summary).width);
+  const total = widths.reduce((sum, w) => sum + w, 0);
+  const scale = Math.max(.72, Math.min(1, available / total));
+  let left = 115 + Math.max(0, available - total * scale) / 2;
+  stats.forEach((s, i) => {
+    if (i) ctx.fillRect(Math.round(left - gap / 2), top + 16, 2, 32);
+    const w = Math.min(widths[i] * scale, 965 - left);
+    reviewLabel(ctx, s.summary, left + w / 2, top + 32, 38 * scale, w, true);
+    left += w + gap;
+  });
 }
 
 async function paintReviewPoster(selection) {

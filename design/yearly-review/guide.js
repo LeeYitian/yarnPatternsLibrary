@@ -438,7 +438,7 @@ document.addEventListener('click',e=>{
     const open=$('tag-list').hidden;
     $('tag-list').hidden=!open;
     b.setAttribute('aria-expanded',open);
-    b.querySelector('small').textContent=open?'收合全部 ⌃':'展開全部 ⌄';
+    b.querySelector('small').textContent=open?'收合全部 ▲':'展開全部 ▼';
   } else if(d.flip!==undefined){
     const back=b.getAttribute('aria-pressed')==='false';
     b.setAttribute('aria-pressed',back);
