@@ -10,6 +10,7 @@ function loadReviewThumbs(snapshot) {
   // 不走畫廊的 makeThumb／paintUrlThumb：快取沒命中時也不讀磁碟或外部 URL。
   const list = snapshot.entries.map(it => ({ ...it, image: null, aspect: 1 }));
   reviewThumbs = list;
+  $("reviewToShare").disabled = true;
   let next = 0;
   async function worker() {
     while (snapshot === reviewSnapshot && next < list.length) {
@@ -31,7 +32,9 @@ function loadReviewThumbs(snapshot) {
       } catch (_) {}    // 缺圖或解碼失敗，牆上保留佔位
     }
   }
-  reviewLoading = Promise.all(Array.from({ length: 4 }, worker));
+  reviewLoading = Promise.all(Array.from({ length: 4 }, worker)).then(() => {
+    if (snapshot === reviewSnapshot) $("reviewToShare").disabled = false;
+  });
 }
 
 function clearReviewWall() {

@@ -44,6 +44,7 @@ function showReviewDialog(title, message, actions) {
   $("reviewTitle").focus();
 }
 function closeReviewDialog() {
+  cancelReviewExport();
   reviewDialog.close();
 }
 $("reviewClose").onclick = closeReviewDialog;
@@ -99,20 +100,27 @@ function nextReviewStep(step) {
   showReviewStep(step);
 }
 $("reviewToWall").onclick = () => nextReviewStep(1);
+$("reviewToShare").onclick = () => nextReviewStep(2);
+$("reviewBack").onclick = () => history.back();
 $("reviewToCover").onclick = () => history.back();
 
 function showReviewStep(step) {
   collapseReviewTile();
+  if (reviewDialog.open) closeReviewDialog();
+  $("reviewBack").hidden = step !== 2;
   const pages = reviewPage.querySelectorAll(".yr-page");
   pages.forEach((el, i) => { el.hidden = i !== step; });
   $("reviewStep").textContent = `${step + 1} / ${pages.length}`;
   reviewPage.scrollTop = 0;
   pages[step].querySelector("h2").focus({ preventScroll: true });
   if (step === 1) renderReviewWall();
+  if (step === 2) renderReviewShare();
+  else hideToast();
 }
 
 function exitReview() {
   if (reviewDialog.open) closeReviewDialog();
+  clearReviewShare();
   clearReviewWall();
   hideToast();
   reviewPage.hidden = true;

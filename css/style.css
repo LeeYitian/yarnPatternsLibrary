@@ -1176,3 +1176,45 @@
     #reviewMosaic, #reviewWall .yr-actions { grid-column: 1/-1; }
     #reviewMosaic { min-height: 100px; }
   }
+
+  /* ---------- 分享預覽 ---------- */
+  .yr-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 20px; }
+  .yr-preview { text-align: center; }
+  #reviewPoster { display: block; width: min(100%, 32dvh, 340px); margin: auto; }
+  #reviewPoster.square { width: min(100%, 54dvh, 420px); }
+  .yr-preview p, .yr-settings p { color: var(--muted); font-size: 13px; margin: 10px 0; }
+  .yr-downloads { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .yr-downloads .btn { padding: 11px 12px; letter-spacing: .06em; }
+  .yr-settings { padding: 22px 24px; background: var(--card-solid); border: 1px solid var(--line); border-radius: 4px; box-shadow: var(--shadow); }
+  .yr-settings h3 { font: 600 21px/1.35 var(--font-head); margin: 0 0 12px; }
+  .yr-settings h3:not(:first-child), #reviewCaption { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
+  .yr-settings label, .yr-settings .yr-controls { display: flex; gap: 8px; align-items: center; font-size: 15px; min-height: 34px; overflow-wrap: anywhere; }
+  .yr-settings label, .yr-settings summary, .yr-settings input { cursor: pointer; }
+  .yr-settings input { width: 16px; height: 16px; flex: none; margin: 0; accent-color: var(--accent); }
+  #reviewSortRow { margin-top: 8px; }
+  #reviewWarning { color: #e6bd6e; border-left: 2px solid #d3a24a; padding: 4px 12px; }
+  .yr-picker { display: flex; align-items: center; justify-content: space-between; margin: 12px 0; }
+  .yr-picker .btn { font: 500 14px/1.5 var(--font-body); letter-spacing: .03em; padding: 7px 10px; }
+  #reviewChoices { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; max-height: 260px; overflow: auto; padding: 4px; }
+  #reviewChoices label, .yr-missing { position: relative; display: grid; place-items: center; aspect-ratio: 1; background: var(--bg1); }
+  .yr-missing { color: var(--muted); font-size: 12px; border: 1px dashed var(--line); }
+  #reviewChoices img { position: absolute; width: 100%; height: 100%; object-fit: contain; }
+  #reviewChoices input { position: absolute; right: 3px; bottom: 3px; }
+  #reviewChoices label:has(input:not(:checked)) img { opacity: .42; }
+  :is(#reviewDialog, #reviewCaption) textarea {
+    display: block; width: 100%; resize: vertical; margin-top: 10px; padding: 10px;
+    font: 15px/1.6 var(--font-body); background: var(--bg2); color: var(--ink); border: 1px solid var(--line); border-radius: 4px;
+  }
+  .yr-link { display: inline-block; color: var(--accent); margin-top: 16px; font-size: 14px; }
+  @media (max-width: 760px) {
+    .yr-split { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .yr-bar { flex-wrap: wrap; gap: 8px; }
+    .yr-bar:has(#reviewBack:not([hidden])) .yr-label { flex-basis: 100%; }
+    .yr-bar #reviewStep { margin-right: auto; }
+    .yr-settings { padding: 18px 16px; }
+    .yr-settings label { min-height: 40px; }
+    .yr-downloads button { flex: auto; }
+  }
+
+  #reviewDialog progress { display: block; width: 100%; height: 14px; margin-top: 16px; accent-color: var(--accent); }
+  #reviewActions .yr-link { margin: 0; }
