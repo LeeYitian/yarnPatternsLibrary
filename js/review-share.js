@@ -13,13 +13,14 @@ async function renderReviewShare() {
   const { entries, total, tags } = snapshot;
   const year = reviewNumber(entries.length), library = reviewNumber(total);
   const stats = [
-    { label: "年度項目", value: year, text: `我的 2026 年度回顧有 ${year} 筆項目。` },
-    { label: "目前總館藏", value: library, text: `目前總館藏為 ${library} 筆。` }
+    { label: "年度收藏", value: year, summary: `年度收藏 ${year} 份`, text: `我的 2026 年度回顧有 ${year} 筆項目。` },
+    { label: "目前總館藏", value: library, summary: `目前總館藏 ${library} 份`, text: `目前總館藏為 ${library} 筆。` }
   ];
   if (tags.length) {
     const { display, count } = tags[0];
     const times = `共使用 ${reviewNumber(count)} 次`;
-    stats.push({ label: "最常用標籤", value: display, times, text: `2026 年最常用標籤是「${display}」，${times}。` });
+    stats.push({ label: "最常用標籤", value: display, times, summary: `最常用標籤是 ${display}`,
+      text: `2026 年最常用標籤是「${display}」，${times}。` });
   }
   $("reviewStats").replaceChildren();
   for (const stat of stats) {
@@ -34,7 +35,6 @@ async function renderReviewShare() {
   $("reviewSort").checked = false;
   $("reviewChoices").hidden = true;
   $("reviewPick").setAttribute("aria-expanded", "false");
-  $("reviewCaption").open = false;
   const missing = reviewThumbs.filter(it => !it.image).length;
   $("reviewChoices").innerHTML = reviewThumbs.map(it => it.image ?
     `<label><img src="${it.image.src}" alt="" loading="lazy"><input type="checkbox" value="${it.id}" aria-label="分享縮圖 ${it.id + 1}" checked></label>` :
@@ -63,7 +63,6 @@ function updateReviewSelection(square) {
   reviewPoster.classList.toggle("square", square);
   const text = [stats.map(s => s.text).join(""), "Yarn Patterns Library，收藏與整理你的編織靈感。\n" +
     reviewWebsite + "\n追蹤創作者：" + reviewThreads].filter(Boolean).join("\n\n");
-  $("reviewText").value = text;
   resetReviewCopy();
   reviewSelection = { stats, items, grouped, square, text };
   $("reviewVideo").disabled = $("reviewPNG").disabled = !stats.length && !items.length;
@@ -119,7 +118,6 @@ function clearReviewShare() {
   $("reviewLoadingText").hidden = false;
   $("reviewChoices").replaceChildren();
   $("reviewStats").replaceChildren();
-  $("reviewText").value = "";
   $("reviewMessage").replaceChildren();
   $("reviewActions").replaceChildren();
   reviewPoster.width = 1080;

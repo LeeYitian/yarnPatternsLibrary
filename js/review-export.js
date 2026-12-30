@@ -45,6 +45,7 @@ function reviewExportError(ext) {
     "已保留你的選取內容。請重試或返回預覽調整選取。", actions);
   const follow = $("reviewFollow").cloneNode(true);
   follow.removeAttribute("id");
+  follow.textContent = "回報錯誤";
   $("reviewActions").appendChild(follow);
 }
 
@@ -71,7 +72,10 @@ async function exportReview(ext) {
     if (!blob?.size) throw new Error("空白素材");
     downloadReview(blob, ext);
     reviewJob = null;
-    showReviewDialog("下載已開始", "", [["關閉", closeReviewDialog]]);
+    if (png) {
+      closeReviewDialog();
+      toast("下載已開始");
+    } else showReviewDialog("下載已開始", "", [["關閉", closeReviewDialog]]);
   } catch (e) {
     if (job !== reviewJob) return;
     cancelReviewExport();

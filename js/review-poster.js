@@ -3,6 +3,7 @@
    右下品牌區只畫在輸出副本。縮圖只取自 review-wall.js 解碼過的快取。
    ===================================================================== */
 const reviewPoster = $("reviewPoster");
+const reviewBrandHeight = 188;
 const reviewWebsite = document.querySelector('link[rel="canonical"]').href;
 const reviewThreads = document.querySelector('.site-footer .social-link[href*="threads.com/"]').href;
 const reviewArt = new Map();
@@ -66,12 +67,7 @@ function drawReviewStats(ctx, stats, top, bottom, numeric) {
     return;
   }
   // 有縮圖時統計排成單行，保留面積給收藏牆。
-  const w = 850 / stats.length;
-  stats.forEach(({ value, label }, i) => {
-    const x = 115 + w * (i + .5);
-    reviewLabel(ctx, value + " " + label, x, top + 32, 38, w - 22, true);
-    if (i) ctx.fillRect(x - w / 2, top + 12, 1, 40);
-  });
+  reviewLabel(ctx, stats.map(s => s.summary).join("、"), 540, top + 32, 38, 850, true);
 }
 
 async function paintReviewPoster(selection) {
@@ -92,7 +88,7 @@ async function paintReviewPoster(selection) {
   const titleY = selection.square ? 97 : 134;
   reviewLabel(ctx, "2 0 2 6   ·   Y E A R   I N   Y A R N", 540, titleY, 31, 850, true);
   reviewLabel(ctx, "我的織圖圖書館", 540, titleY + 72, 60, 850, true);
-  const top = titleY + 122, bottom = h - 282;
+  const top = titleY + 122, bottom = h - reviewBrandHeight;
   drawReviewStats(ctx, selection.stats, top, bottom, !selection.items.length);
   const y = top + (selection.stats.length ? 86 : 0);
   const groups = reviewGroups(selection.items, selection.grouped);
@@ -120,7 +116,7 @@ async function paintReviewPoster(selection) {
   return tiles;
 }
 
-// 兩個 QR 各 37 模組，整數倍繪製並保留原有的四模組白邊。底部 260px 不放收藏。
+// QR 含白邊共 37 模組，每模組 3px，避免縮放模糊。
 async function reviewOutputCanvas() {
   const [home, threads] = await Promise.all([reviewImage("year-review-home-qr.svg"), reviewImage("year-review-threads-qr.svg")]);
   const canvas = document.createElement("canvas");
@@ -128,18 +124,18 @@ async function reviewOutputCanvas() {
   canvas.height = reviewPoster.height;
   const ctx = canvas.getContext("2d");
   ctx.drawImage(reviewPoster, 0, 0);
-  const y = canvas.height - 254;
+  const y = canvas.height - reviewBrandHeight + 8;
   ctx.fillStyle = "#45382d";
   ctx.textBaseline = "middle";
-  reviewLabel(ctx, "Yarn Patterns Library", 78, y + 25, 47, 600, true);
-  reviewLabel(ctx, "選擇自己的資料夾，建立私人的織圖圖書館", 78, y + 74, 32, 605);
-  reviewLabel(ctx, reviewWebsite, 78, y + 121, 34, 605);
-  reviewLabel(ctx, "追蹤創作者 · Threads " + new URL(reviewThreads).pathname.slice(1), 78, y + 166, 32, 605);
+  reviewLabel(ctx, "Yarn Patterns Library", 78, y + 17, 36, 640, true);
+  reviewLabel(ctx, "選擇自己的資料夾，建立私人的織圖圖書館", 78, y + 52, 27, 640);
+  reviewLabel(ctx, reviewWebsite, 78, y + 85, 28, 640);
+  reviewLabel(ctx, "追蹤創作者 · Threads " + new URL(reviewThreads).pathname.slice(1), 78, y + 115, 26, 640);
   ctx.textAlign = "center";
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(home, 696, y, 148, 148);
-  ctx.drawImage(threads, 864, y, 148, 148);
-  reviewLabel(ctx, "網站首頁", 770, y + 172, 30, 148);
-  reviewLabel(ctx, "Threads", 938, y + 172, 32, 148, true);
+  ctx.drawImage(home, 748, y, 111, 111);
+  ctx.drawImage(threads, 891, y, 111, 111);
+  reviewLabel(ctx, "網站首頁", 803.5, y + 124, 21, 111);
+  reviewLabel(ctx, "Threads", 946.5, y + 124, 22, 111, true);
   return canvas;
 }
