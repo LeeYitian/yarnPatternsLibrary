@@ -8,6 +8,8 @@ async function renderReviewShare() {
   const snapshot = reviewSnapshot;
   await reviewLoading;
   if (snapshot !== reviewSnapshot || $("reviewShare").hidden || reviewSelection) return;
+  $("reviewLoadingText").hidden = true;
+  $("reviewSettings").hidden = false;
   const { entries, total, tags } = snapshot;
   const year = reviewNumber(entries.length), library = reviewNumber(total);
   const stats = [
@@ -48,13 +50,14 @@ function updateReviewSelection(square) {
   const stats = [...$("reviewStats").querySelectorAll("input:checked")].map(el => el.stat);
   const choices = $("reviewChoices").querySelectorAll("input");
   const items = [...choices].filter(el => el.checked).map(el => reviewThumbs[+el.value]);
-  const grouped = $("reviewSort").checked && items.some(it => it.tags.length);
-  $("reviewSort").disabled = !items.some(it => it.tags.length);
+  const hasTags = items.some(it => it.tags.length);
+  const grouped = $("reviewSort").checked && hasTags;
+  $("reviewSort").disabled = !hasTags;
   $("reviewWarning").hidden = !grouped;
   $("reviewAll").disabled = !choices.length;
   $("reviewAll").checked = !!choices.length && items.length === choices.length;
   $("reviewAll").indeterminate = items.length > 0 && items.length < choices.length;
-  $("reviewPick").textContent = ($("reviewChoices").hidden ? "▸" : "▾") + ` 個別縮圖 · ${items.length} 張已選`;
+  $("reviewPick").textContent = `個別縮圖 · ${items.length} 張已選`;
   $("reviewPortrait").setAttribute("aria-pressed", !square);
   $("reviewSquare").setAttribute("aria-pressed", square);
   reviewPoster.classList.toggle("square", square);
@@ -72,7 +75,6 @@ $("reviewPick").onclick = e => {
   const choices = $("reviewChoices");
   choices.hidden = !choices.hidden;
   e.currentTarget.setAttribute("aria-expanded", !choices.hidden);
-  e.currentTarget.textContent = (choices.hidden ? "▸" : "▾") + e.currentTarget.textContent.slice(1);
 };
 $("reviewShare").onchange = e => {
   if (e.target === $("reviewAll")) {
@@ -113,6 +115,8 @@ $("reviewCopy").onclick = copyReviewText;
 function clearReviewShare() {
   resetReviewCopy();
   reviewSelection = reviewPaint = null;
+  $("reviewSettings").hidden = true;
+  $("reviewLoadingText").hidden = false;
   $("reviewChoices").replaceChildren();
   $("reviewStats").replaceChildren();
   $("reviewText").value = "";

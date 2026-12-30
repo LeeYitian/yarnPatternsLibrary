@@ -27,7 +27,7 @@ function makeReviewSnapshot() {
   return { entries, total: all.length, manual: [...manual.values()], tags: tagStats(year), date: new Date() };
 }
 
-// 首頁與分享共用原生 dialog，瀏覽器負責鎖住背景與 Tab 焦點。
+// 首頁與分享共用原生 dialog，瀏覽器負責鎖住背景與還原焦點。
 function showReviewDialog(title, message, actions) {
   $("reviewTitle").textContent = title;
   $("reviewMessage").textContent = message;
@@ -49,6 +49,13 @@ function closeReviewDialog() {
 }
 $("reviewClose").onclick = closeReviewDialog;
 reviewDialog.oncancel = e => { e.preventDefault(); closeReviewDialog(); };
+reviewDialog.onkeydown = e => {
+  if (e.key !== "Tab") return;
+  const controls = reviewDialog.querySelectorAll("button, textarea, a[href]");
+  const first = controls[0], last = controls[controls.length - 1];
+  if (e.shiftKey && e.target === first) { e.preventDefault(); last.focus(); }
+  if (!e.shiftKey && e.target === last) { e.preventDefault(); first.focus(); }
+};
 
 // 只在入口被其他操作擋住時觀察，關閉教學／燈箱後重查資料與當地日期。
 const reviewWait = new MutationObserver(reviewReady);
@@ -158,7 +165,8 @@ function renderReviewCover({ entries, total, manual, tags, date }) {
   const count = type => reviewNumber(entries.filter(it => it.type === type).length);
   $("reviewCount").textContent = reviewNumber(entries.length);
   $("reviewSource").querySelector(".yr-back").innerHTML =
-    `PDF　${count("pdf")} 筆<br>圖片　${count("image")} 筆<br>網址　${count("url")} 筆<small>目前總館藏 ${reviewNumber(total)} 筆</small>`;
+    `<span>2026 年修改的檔案</span>PDF ${count("pdf")} 筆、圖片 ${count("image")} 筆` +
+    `<span>2026 年加入收藏</span>網址 ${count("url")} 筆<small>目前總館藏 ${reviewNumber(total)} 筆</small>`;
   flipReviewSource(false);
   const btn = $("reviewManual"), list = $("reviewTags");
   btn.disabled = !manual.length;
