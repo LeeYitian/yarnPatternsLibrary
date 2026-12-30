@@ -1058,8 +1058,7 @@
   }
   .yr-hero h2 { font-size: clamp(32px, 5vw, 52px); margin-top: 16px; line-height: 1.26; letter-spacing: .04em; }
   .yr-hero em { font-style: normal; color: var(--accent); }
-  .yr-hero img { display: block; width: 100%; aspect-ratio: 370/300; object-fit: contain; }
-  .yr-hero picture { width: min(100%, 44vh, 410px); justify-self: center; }
+  .yr-hero img { display: block; width: min(100%, 44vh, 410px); aspect-ratio: 370/300; object-fit: contain; justify-self: center; }
   .yr-stats { display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: 16px; }
   .yr-stat {
     min-width: 0; min-height: 170px; position: relative; text-align: left; padding: 20px;
@@ -1106,7 +1105,7 @@
     .yr-hero > div { z-index: 1; }
     .yr-hero .yr-label { font-size: 10px; }
     .yr-hero h2 { font-size: clamp(26px, 7.6vw, 36px); }
-    .yr-hero picture { width: 79%; justify-self: end; mask-image: linear-gradient(to right, transparent 8%, #0003 40%, #000 78%); }
+    .yr-hero img { width: 79%; justify-self: end; mask-image: linear-gradient(to right, transparent 8%, #0003 40%, #000 78%); }
     .yr-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .yr-stat, .yr-front { padding: 14px; background-size: auto min(55%, 24vw); }
     .yr-back { padding: 12px 4px; font-size: 14px; }
