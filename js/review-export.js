@@ -85,23 +85,39 @@ async function exportReview(ext) {
   }
 }
 
-// 0–1 秒全景，1–4 秒依標籤開始點亮，5 秒時收光，保留兩秒讀取品牌。
+// 前後各半秒全景，中間兩輪各三秒。每輪依標籤掃過白銀高光，再回到原構圖。
 // 每格從原始構圖重畫，光效只看畫格時間。滑鼠、卡片放大及 CSS 動畫均不參與。
 function drawReviewFrame(ctx, base, tiles, time) {
   ctx.drawImage(base, 0, 0);
-  if (time < 1 || time > 5) return;
+  if (time <= .5 || time >= 6.5) return;
+  const cycle = (time - .5) % 3;
   for (const t of tiles) {
-    const age = time - 1 - t.phase * 3;
+    const age = (cycle - t.phase * 2.1) / .9;
     if (age <= 0 || age >= 1) continue;
-    const gradient = ctx.createLinearGradient(t.x, t.y, t.x + t.w, t.y + t.h);
-    gradient.addColorStop(0, "#fffbe6");
-    gradient.addColorStop(.55, "#ffe2a991");
-    gradient.addColorStop(1, "#ffe2a900");
-    ctx.fillStyle = gradient;
-    ctx.globalAlpha = Math.sin(age * Math.PI) * .8;
+    const light = Math.sin(age * Math.PI);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(t.x, t.y, t.w, t.h);
+    ctx.clip();
+    // 銀白底光搭配移動的斜向亮帶，亮帶從左上掃到右下。
+    ctx.fillStyle = "#e5ebf1";
+    ctx.globalAlpha = light * .32;
     ctx.fillRect(t.x, t.y, t.w, t.h);
+    const offset = (age * 2 - .5) * t.w;
+    const gradient = ctx.createLinearGradient(t.x + offset - t.w * .55, t.y, t.x + offset + t.w * .3, t.y + t.h * .3);
+    gradient.addColorStop(0, "#ffffff00");
+    gradient.addColorStop(.45, "#ffffffff");
+    gradient.addColorStop(.65, "#e1e8eff0");
+    gradient.addColorStop(1, "#ffffff00");
+    ctx.fillStyle = gradient;
+    ctx.globalAlpha = light * .95;
+    ctx.fillRect(t.x, t.y, t.w, t.h);
+    ctx.strokeStyle = "#ffffff";
+    ctx.globalAlpha = light * .85;
+    ctx.lineWidth = Math.min(4, t.w * .06, t.h * .06);
+    ctx.strokeRect(t.x, t.y, t.w, t.h);
+    ctx.restore();
   }
-  ctx.globalAlpha = 1;
 }
 
 function recordReview(job, base, tiles, mime, progress) {

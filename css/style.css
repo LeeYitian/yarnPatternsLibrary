@@ -1153,7 +1153,7 @@
   .yr-face img { width: 100%; height: 100%; min-height: 0; object-fit: contain; border-radius: 4px; }
   .yr-face span::after, .yr-face span::before {
     content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0;
-    background: linear-gradient(120deg, transparent 10%, #fff9dcaa 45%, #ffdf8f55 72%, transparent);
+    background: linear-gradient(120deg, transparent 10%, #ffffffcc 45%, #cbd2da88 72%, transparent);
   }
   .yr-face span::after { animation: yrShine 7s ease-out infinite; animation-delay: inherit; }
   @keyframes yrShine { 0%, 25%, 100% { opacity: 0; } 10% { opacity: .85; } }
@@ -1170,13 +1170,14 @@
   .yr-summary .yr-tags { flex: 1; max-height: 100%; min-width: 0; overflow: auto; justify-content: flex-start; }
   .yr-summary button { padding: 8px 10px; }
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .yr-tile:not(.expanded) .yr-face span { transition: transform 360ms ease-out 500ms; }
     .yr-tile:not(.expanded):hover { z-index: 2; }
     .yr-tile:not(.expanded) .yr-face:hover span {
-      transform: perspective(650px) scale(1.08) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg)); transition-duration: 90ms;
+      transform: perspective(650px) scale(1.08) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg)); transition-duration: 90ms; transition-delay: 0ms;
     }
-    .yr-face span::before { transition: opacity 240ms ease-out; background: radial-gradient(ellipse at top left, #fff9dcaa, transparent 68%); }
+    .yr-face span::before { transition: opacity 360ms ease-out 500ms; background: radial-gradient(ellipse at top left, #ffffffcc, #cbd2da44 35%, transparent 68%); }
     .yr-face:hover span::after { display: none; }
-    .yr-tile:not(.expanded) .yr-face:hover span::before { opacity: 1; }
+    .yr-tile:not(.expanded) .yr-face:hover span::before { opacity: 1; transition-delay: 0ms; }
   }
   @media (prefers-reduced-motion: reduce) { .yr-face span::after { animation: none; } }
   @media (max-width: 640px) {
