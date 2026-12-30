@@ -18,7 +18,7 @@ async function start(forcePick, feedback) {
   let handle;
   try { handle = await getHandle(forcePick); } catch (e) { return; }
 
-  // 掃描、教學與快取寫入可能交錯，完成後才檢查年度回顧入口。
+  // 清單確定後可預告年度回顧，整批完成才開放進入。
   reviewScanning = true;
   $("yearReviewBtn").hidden = true;
   try { await loadFolder(handle, forcePick, feedback); }
@@ -87,7 +87,7 @@ async function loadFolder(handle, forcePick, feedback) {
   // 掃出子資料夾且 folder-tag 偏好尚未詢問（null）→ 單獨播放「資料夾標籤」步驟讓使用者選擇
   // （tag-spec §4a／onboarding-spec §9.2；新使用者正在跑整場教學時 obOn=true 不重複問）
   if (!obOn && hasSubfolderFiles() && foldertagPref() === null) playFoldertagStep();
-  await generateThumbs();
+  await prepareReviewCovers(generateThumbs, "產生封面");
   paintAllUrlThumbs();
   status.textContent = "";
 

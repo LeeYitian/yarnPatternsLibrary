@@ -9,6 +9,7 @@ const reviewNumber = n => n.toLocaleString("zh-Hant");
 const inReviewYear = it => new Date(itemTs(it)).getFullYear() === 2026;
 let reviewScanning = false, reviewDeferredThumbs = null, reviewLoaded = false;
 let reviewSeen = false, reviewSnapshot = null, reviewTrigger = null;
+let reviewPrep = null;
 
 function makeReviewSnapshot() {
   const all = allItems(), year = all.filter(inReviewYear);
@@ -44,6 +45,7 @@ function showReviewDialog(title, message, actions) {
   $("reviewTitle").focus();
 }
 function closeReviewDialog() {
+  if (!reviewSnapshot) reviewSeen = true;    // 預告期間按稍後或 Esc，完成時不再提示
   cancelReviewExport();
   reviewDialog.close();
 }
@@ -57,16 +59,40 @@ reviewDialog.onkeydown = e => {
   if (!e.shiftKey && e.target === last) { e.preventDefault(); first.focus(); }
 };
 
+// 清單已知才預告。進度跟著畫廊原本的封面工作，不另外讀取檔案或快取。
+const reviewExpired = () => new Date() >= new Date(2027, 0, 11);
+async function prepareReviewCovers(load, label) {
+  const total = items.length;
+  if (!total || reviewSeen || reviewExpired() || location.hash === REVIEW_HASH || !allItems().some(inReviewYear))
+    return load();
+
+  const bar = document.createElement("progress"), counter = document.createElement("small");
+  bar.max = total;
+  bar.setAttribute("aria-label", label);
+  function update(done) {
+    bar.value = done;
+    counter.textContent = `${label}… ${done}/${total}`;
+  }
+  update(0);
+  const prep = reviewPrep = { bar, counter };
+  reviewReady();
+  try { await load(update); }
+  finally {
+    if (reviewPrep === prep) { reviewPrep = null; reviewReady(); }
+  }
+}
+
 // 只在入口被其他操作擋住時觀察，關閉教學／燈箱後重查資料與當地日期。
 const reviewWait = new MutationObserver(reviewReady);
 function reviewReady() {
   reviewLoaded = true;
   reviewWait.disconnect();
-  if (reviewScanning || reviewSnapshot) return;
   const direct = location.hash === REVIEW_HASH;
+  if (reviewSnapshot || (reviewScanning && (!reviewPrep || direct))) return;
   const count = allItems().filter(inReviewYear).length;
-  const late = new Date() >= new Date(2027, 0, 11);
+  const late = reviewExpired();
   $("yearReviewBtn").hidden = !late || !count;
+  if (reviewDialog.open && (!count || late)) closeReviewDialog();
   if (!count) {
     if (direct) history.replaceState(null, "", location.pathname + location.search);
     return;
@@ -78,6 +104,14 @@ function reviewReady() {
     return;
   }
   if (direct) { openReview(); return; }
+  if (reviewPrep) {
+    if (!reviewDialog.open) {
+      showReviewDialog("2026 年度回顧準備中", "封面準備好後，就能一起回顧這一年的收藏。",
+        [["稍後", closeReviewDialog]]);
+      $("reviewMessage").append(reviewPrep.bar, reviewPrep.counter);
+    }
+    return;
+  }
   reviewSeen = true;
   showReviewDialog("2026 · 你的織圖圖書館",
     `2026 年，有 ${reviewNumber(count)} 筆收藏納入回顧。\n一起看看你的織圖圖書館留下哪些靈感。`,

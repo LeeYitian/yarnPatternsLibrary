@@ -2,15 +2,17 @@
    thumbs.js — 封面（縮圖）產生與快取
    PDF 首頁轉圖、圖片縮放、IndexedDB 快取讀寫、卡片上圖。
    ===================================================================== */
-async function fillThumbsFromCache() {
+async function fillThumbsFromCache(onProgress) {
+  let done = 0;
   for (const it of items) {
     let blob = null; try { blob = await DB.get("thumbs", thumbKey(it)); } catch (_) {}
     if (blob) paint(it, blob); else placeholder(it, "封面待產生");
+    onProgress?.(++done);
   }
   paintAllUrlThumbs();
 }
 
-async function generateThumbs() {
+async function generateThumbs(onProgress) {
   let done = 0; status.textContent = `產生封面… 0/${items.length}`;
   const queue = [...items];
   const worker = async () => {
@@ -18,6 +20,7 @@ async function generateThumbs() {
       const it = queue.shift();
       try { await makeThumb(it); } catch (e) { placeholder(it, "⚠ 無法產生封面"); }
       done++; status.textContent = `產生封面… ${done}/${items.length}`;
+      onProgress?.(done);
     }
   };
   await Promise.all(Array.from({ length: 3 }, worker));

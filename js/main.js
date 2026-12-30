@@ -56,7 +56,7 @@ async function init() {
     render();
     // 直達回顧時延後畫廊上圖，避免背景抓 YouTube 或向資料夾要求讀取權限。
     if (location.hash === REVIEW_HASH && allItems().some(inReviewYear)) reviewDeferredThumbs = fillThumbsFromCache;
-    else fillThumbsFromCache();
+    else prepareReviewCovers(fillThumbsFromCache, "載入封面");
     maybeSubfolderToast();
   } else showIntro();
   obMaybeUpgradeToast(); // 後續開 app（cache 直出）：教學大升版才跳可點 toast
