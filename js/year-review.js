@@ -166,13 +166,13 @@ function renderReviewCover({ entries, total, manual, tags, date }) {
   const count = type => reviewNumber(entries.filter(it => it.type === type).length);
   $("reviewCount").textContent = reviewNumber(entries.length);
   $("reviewSource").querySelector(".yr-back").innerHTML =
-    `<span>2026 年修改的檔案</span>PDF ${count("pdf")} 筆、圖片 ${count("image")} 筆` +
-    `<span>2026 年加入收藏</span>網址 ${count("url")} 筆<small>目前總館藏 ${reviewNumber(total)} 筆</small>`;
+    `<b>2026 年<span>加入的收藏</span></b>PDF ${count("pdf")} 筆<br>圖片 ${count("image")} 筆<br>網址 ${count("url")} 筆` +
+    `<small>目前總館藏 ${reviewNumber(total)} 筆</small>`;
   flipReviewSource(false);
   const btn = $("reviewManual"), list = $("reviewTags");
   btn.disabled = !manual.length;
   btn.querySelector("strong").textContent = manual.length ? reviewNumber(manual.length) : "—";
-  btn.querySelector("small").textContent = manual.length ? "展開全部 ⌄" : "尚未建立";
+  btn.querySelector("small").textContent = manual.length ? "展開全部" : "尚未建立";
   btn.setAttribute("aria-expanded", "false");
   list.hidden = true;
   list.classList.toggle("wide", manual.length > 10);
@@ -193,5 +193,5 @@ $("reviewManual").onclick = e => {
   const list = $("reviewTags"), btn = e.currentTarget;
   list.hidden = !list.hidden;
   btn.setAttribute("aria-expanded", !list.hidden);
-  btn.querySelector("small").textContent = list.hidden ? "展開全部 ⌄" : "收合全部 ⌃";
+  btn.querySelector("small").textContent = list.hidden ? "展開全部" : "收合全部";
 };

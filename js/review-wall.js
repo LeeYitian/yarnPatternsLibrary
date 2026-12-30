@@ -241,6 +241,6 @@ reviewMosaic.onpointermove = e => {
   if (!btn) return;
   // 量不跟著傾斜的按鈕，避免邊緣抖動。
   const rect = btn.getBoundingClientRect();
-  btn.style.setProperty("--pitch", (.5 - (e.clientY - rect.top) / rect.height) * 44 + "deg");
-  btn.style.setProperty("--yaw", ((e.clientX - rect.left) / rect.width - .5) * 56 + "deg");
+  btn.style.setProperty("--pitch", (.5 - (e.clientY - rect.top) / rect.height) * 60 + "deg");
+  btn.style.setProperty("--yaw", ((e.clientX - rect.left) / rect.width - .5) * 72 + "deg");
 };

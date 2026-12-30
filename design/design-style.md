@@ -94,9 +94,9 @@ Academia ／ 古典學院風（圖書館 ／ 古籍手稿氛圍），綠 ／ 藍
 ### 7.1 按鈕
 
 - `.btn`：邊框 `1px solid var(--line)`、背景 `var(--card)`、Cinzel 大寫小標、4px 圓角。hover 綠邊框 + 綠字。
-- `.btn.primary`：綠調拋光金屬漸層 + 鐫刻字陰影。**搭配 `--swash` 捲花**（左右對稱鏡像，§8）。只用在文字主按鈕（如「選擇資料夾」「開啟檔案」「我知道了」）。`icon`-only 鈕、dock 鈕、設定選單項目**不加** `--swash`。
+- `.btn.primary`：綠調拋光金屬漸層 + 鐫刻字陰影。**搭配 `--swash` 年度回顧花飾**（左右對稱鏡像，§8）。只用在文字主按鈕（如「選擇資料夾」「開啟檔案」「我知道了」）。`icon`-only 鈕、dock 鈕、設定選單項目**不加** `--swash`。
 - `.btn.icon`：icon-only，無 `--swash`。
-- **`#addUrlBtn`（新增網址）**：頂欄唯一視覺主張——primary 綠 + icon + 文字 + 呼吸光暈（`@keyframes addGlow`，hover 停）。**刻意移除主按鈕白花押** `--swash`，避免與 icon 打架。
+- **`#addUrlBtn`（新增網址）**：頂欄唯一視覺主張——primary 綠 + icon + 文字 + 呼吸光暈（`@keyframes addGlow`，hover 停）。**刻意移除主按鈕花飾** `--swash`，避免與 icon 打架。
 
 ### 7.2 卡片（畫廊）
 
@@ -192,7 +192,7 @@ Academia ／ 古典學院風（圖書館 ／ 古籍手稿氛圍），綠 ／ 藍
 1. **白線 + 烤進 SVG 的深色描邊，用 `background-image`（不是 `mask`）**。每條線在 SVG 裡畫兩層：底層深色較粗（描邊 ／ 陰影）、上層白色細線。產生**自適應對比**：深色縮圖上白線跳出、淺色縮圖上深色描邊撐出輪廓。卡片可能很「花」（照片、密集織圖），單一半透明色會糊掉，所以**白 + 描邊**才可靠。
    - 為什麼不用 `mask` + `background-color`：那個做法可跟著 `--accent` 變色，但**上不了陰影**、在花縮圖上不穩。本版選擇可讀性，犧牲自動染色。
    - 為什麼不用 CSS `filter: drop-shadow`：陰影已用「描邊」烤進 SVG，**不需要即時 `filter`**，避免效能顧慮（§1）。
-2. **顏色：花邊白色；按鈕花押同樣白線**（在綠按鈕上像銀飾鑲嵌）。綠 `--accent` 仍是全站互動色（卡片 `.label .bar`、hover 邊框、focus 環照舊），但**裝飾性花邊改白**是為了在花縮圖上的可讀性。**不要把花邊改成金 brass**。
+2. **卡片框角與主按鈕花飾分開設定**。卡片框角維持白線與深色描邊。文字主按鈕沿用 `assets/yearly-review/button-flourish.svg` 的深色花飾，以 `--swash` 統一管理。綠色 `--accent` 仍是全站互動色。
 3. **稀疏原則：角落長幾個就好**。卡片只長**左上 + 右下**兩角，不是四角全長。
 4. **形狀語言**：參考古典框角（捲軸掃尾 + 角落小寶石菱形 + 內側四角閃星）。右下 ／ 右側用 `rotate(180deg)` 或 `scaleX(-1)` 鏡像。
 5. **效能**：花邊只用 `background-image` ／ `box-shadow`，**絕不用 `backdrop-filter` 或 CSS `filter`**（§1）。
@@ -211,8 +211,8 @@ Academia ／ 古典學院風（圖書館 ／ 古籍手稿氛圍），綠 ／ 藍
 ```css
 /* 框角線條：捲軸 + 角寶石 + 內閃星；白線 + 深色描邊陰影 */
 --sprig: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60' fill='none' stroke-linecap='round' stroke-linejoin='round'><g stroke='rgba(8,14,12,.55)' stroke-width='3.4'><path d='M31 10 C 21 9 13 10 11 16 C 10 19 12 21 14.5 20 C 17 19 16.5 16 14 16.5'/><path d='M10 31 C 9 21 10 13 16 11 C 19 10 21 12 20 14.5 C 19 17 16 16.5 16.5 14'/></g><path d='M11 5 C 11.6 9 12 9.4 16 11 C 12 12.6 11.6 13 11 17 C 10.4 13 10 12.6 6 11 C 10 9.4 10.4 9 11 5 Z' fill='white' stroke='rgba(8,14,12,.55)' stroke-width='2.6'/><path d='M33 28 C 33.5 31 34 31.5 37 32 C 34 32.5 33.5 33 33 36 C 32.5 33 32 32.5 29 32 C 32 31.5 32.5 31 33 28 Z' fill='white' stroke='rgba(8,14,12,.55)' stroke-width='2.4'/><g stroke='white' stroke-width='1.5'><path d='M31 10 C 21 9 13 10 11 16 C 10 19 12 21 14.5 20 C 17 19 16.5 16 14 16.5'/><path d='M10 31 C 9 21 10 13 16 11 C 19 10 21 12 20 14.5 C 19 17 16 16.5 16.5 14'/></g><path d='M11 5 C 11.6 9 12 9.4 16 11 C 12 12.6 11.6 13 11 17 C 10.4 13 10 12.6 6 11 C 10 9.4 10.4 9 11 5 Z' fill='white'/><path d='M33 28 C 33.5 31 34 31.5 37 32 C 34 32.5 33.5 33 33 36 C 32.5 33 32 32.5 29 32 C 32 31.5 32.5 31 33 28 Z' fill='white'/></svg>");
-/* 按鈕捲花：捲軸 + 閃星終端；純白、無描邊（開口朝文字） */
---swash: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 16' fill='none' stroke-linecap='round' stroke-linejoin='round'><path d='M42 8 C 31 7 24 11 16 9 C 9 7.4 6 4 9.5 3 C 13 2 13 7 8 7.6' stroke='white' stroke-width='1.4'/><path d='M5 3.5 C 5.4 6.2 6 6.6 8.6 7.6 C 6 8.6 5.4 9 5 11.6 C 4.6 9 4 8.6 1.4 7.6 C 4 6.6 4.6 6.2 5 3.5 Z' fill='white'/></svg>");
+/* 文字主按鈕花飾，路徑相對於 css/style.css */
+--swash: url("../assets/yearly-review/button-flourish.svg");
 ```
 
 #### 8.3.2 卡片：內襯線 + 對角框角（貼在 `.card:hover { ... }` 之後）
@@ -240,11 +240,14 @@ Academia ／ 古典學院風（圖書館 ／ 古籍手稿氛圍），綠 ／ 藍
 ```css
 .btn.primary { position: relative; }
 .btn.primary::before, .btn.primary::after {
-  content: ""; width: 24px; height: 11px; display: inline-block; vertical-align: middle;
+  content: ""; width: 28px; height: 11px; display: inline-block; vertical-align: middle;
   background: var(--swash) center / contain no-repeat; opacity: .92;
 }
 .btn.primary::before { margin-right: 10px; }
 .btn.primary::after  { margin-left: 10px; transform: scaleX(-1); }
+@media (max-width: 600px) {
+  .btn.primary::before, .btn.primary::after { width: 22px; }
+}
 ```
 
 > 只加在文字主按鈕（如「選擇資料夾」「開啟檔案」「我知道了」）。icon 鈕、dock 鈕、設定選單項目、`#addUrlBtn` **不要加**（§7.1 例外）。
@@ -293,7 +296,7 @@ CSS：
 | 卡片封面內襯線 | `.thumb::after` | inset 1px | 固定 | 白 16% |
 | 燈箱四角框角 | `.stage .frame::before / ::after` | 56px | .96 ／ — | 白線 + 描邊（`--sprig`） |
 | 燈箱框內襯線 | `.stage .frame` box-shadow | inset 1px | 固定 | 白 14% |
-| 按鈕花押 | `.btn.primary::before / ::after` | 24×11px | .92 ／ — | 純白、無描邊（`--swash`） |
+| 按鈕花押 | `.btn.primary::before / ::after` | 28×11px，手機 22×11px | .92 ／ — | 年度回顧花飾（`--swash`） |
 | 對話框四角 | `.dialog::before / ::after` | 40 ～ 48px | .9 ／ — | 白線 + 描邊（`--sprig`） |
 
 擺放：框角朝中心生長；右下 ／ 右側用 `rotate(180deg)` 或 `scaleX(-1)` 鏡像。
@@ -318,7 +321,7 @@ CSS：
 - [ ] 卡片左上、右下出現白色框角線條（捲軸 + 角寶石 + 閃星）；hover 變亮；其餘兩角留白。
 - [ ] 白線在**淺底織圖**與**深色照片**縮圖上**都清楚可讀**（靠烤進 SVG 的深色描邊）。
 - [ ] 卡片封面有一圈極淡白色內襯線。
-- [ ] 「選擇資料夾」「開啟檔案」兩側出現純白捲花（無描邊），左右對稱鏡像。
+- [ ] 「選擇資料夾」「開啟檔案」兩側與年度回顧使用相同花飾，左右對稱鏡像。
 - [ ] 燈箱四角是框角線條（非 L 形直角），框內有白襯線，圖與標題間有 ❧ 分隔線。
 - [ ] 對話框 ／ 確認框對角兩處有白色框角。
 - [ ] 大量卡片捲動不閃動（沒人偷加 `backdrop-filter` ／ `filter`）。

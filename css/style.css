@@ -25,8 +25,8 @@
     --gutter: clamp(20px, 7vw, 112px);
     /* 框角線條：捲軸 + 角寶石 + 內閃星；柔綠線 + 烤進 SVG 的柔邊陰影（feDropShadow，非即時 CSS filter） */
     --sprig: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60' fill='none' stroke-linecap='round' stroke-linejoin='round'><filter id='g' x='-50%' y='-50%' width='200%' height='200%'><feDropShadow dx='0' dy='0' stdDeviation='1.7' flood-color='rgba(6,12,10,.7)'/></filter><g filter='url(%23g)'><g stroke='rgba(150,206,180,.95)' stroke-width='1.8'><path d='M31 10 C 21 9 13 10 11 16 C 10 19 12 21 14.5 20 C 17 19 16.5 16 14 16.5'/><path d='M10 31 C 9 21 10 13 16 11 C 19 10 21 12 20 14.5 C 19 17 16 16.5 16.5 14'/></g><path d='M11 5 C 11.6 9 12 9.4 16 11 C 12 12.6 11.6 13 11 17 C 10.4 13 10 12.6 6 11 C 10 9.4 10.4 9 11 5 Z' fill='rgba(150,206,180,.95)'/><path d='M33 28 C 33.5 31 34 31.5 37 32 C 34 32.5 33.5 33 33 36 C 32.5 33 32 32.5 29 32 C 32 31.5 32.5 31 33 28 Z' fill='rgba(150,206,180,.95)'/></g></svg>");
-    /* 按鈕捲花：捲軸 + 閃星終端；純白、無描邊（開口朝文字） */
-    --swash: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 16' fill='none' stroke-linecap='round' stroke-linejoin='round'><path d='M42 8 C 31 7 24 11 16 9 C 9 7.4 6 4 9.5 3 C 13 2 13 7 8 7.6' stroke='white' stroke-width='1.4'/><path d='M5 3.5 C 5.4 6.2 6 6.6 8.6 7.6 C 6 8.6 5.4 9 5 11.6 C 4.6 9 4 8.6 1.4 7.6 C 4 6.6 4.6 6.2 5 3.5 Z' fill='white'/></svg>");
+    /* 全站文字主按鈕共用年度回顧的花飾 */
+    --swash: url("../assets/yearly-review/button-flourish.svg");
   }
   * { box-sizing: border-box; }
   html, body { min-height: 100%; }
@@ -111,14 +111,17 @@
   }
   .btn.primary:hover { filter: brightness(1.08); color: #fff;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 -1px 0 rgba(0,0,0,.2), 0 4px 14px color-mix(in srgb, var(--accent) 42%, transparent); }
-  /* 主按鈕花押：白線捲花＋閃星，左右鏡像（黃銅綠按鈕上像銀飾鑲嵌） */
+  /* 主按鈕花飾左右鏡像 */
   .btn.primary { position: relative; }
   .btn.primary::before, .btn.primary::after {
-    content: ""; width: 24px; height: 11px; display: inline-block; vertical-align: middle;
+    content: ""; width: 28px; height: 11px; display: inline-block; vertical-align: middle;
     background: var(--swash) center / contain no-repeat; opacity: .92;
   }
   .btn.primary::before { margin-right: 10px; }
   .btn.primary::after  { margin-left: 10px; transform: scaleX(-1); }
+  @media (max-width: 600px) {
+    .btn.primary::before, .btn.primary::after { width: 22px; }
+  }
   .btn:disabled { opacity: .5; cursor: default; }
   .btn.icon { padding: 0; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; }
   .btn.icon svg { width: 19px; height: 19px; display: block; }
@@ -248,7 +251,7 @@
       text-transform: uppercase; color: var(--accent2);
     }
     #fbDone { font-size: 10px; padding: 11px 20px; }
-    /* 完成鈕不長主按鈕的白花押（項數文字已夠長，花飾會擠壓） */
+    /* 完成鈕不長主按鈕的花飾（項數文字已夠長，花飾會擠壓） */
     #fbDone::before, #fbDone::after { content: none; }
   }
 
@@ -589,10 +592,10 @@
      =================================================================== */
 
   /* ① 頂欄「新增網址」鈕：primary 綠調 + 圖標 + 文字 + 呼吸光暈 + 金屬掃光（mockup §①）。
-     這顆鈕不長主按鈕白花押（icon+文字已足夠）：::before 關掉、::after 改拿來做掃光。 */
+     這顆鈕不長主按鈕花飾（icon+文字已足夠）：::before 關掉、::after 改拿來做掃光。 */
   #addUrlBtn { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px;
     animation: addGlow 2.8s ease-in-out infinite; }
-  #addUrlBtn::before { content: none; }   /* 移除主按鈕左側白花押 */
+  #addUrlBtn::before { content: none; }   /* 移除主按鈕左側花飾 */
   #addUrlBtn svg { width: 16px; height: 16px; display: block; }
   /* 呼吸光暈：保留 primary 的鐫刻陰影，外加一圈一明一暗的 accent 光暈（沉穩 ease、不彈跳） */
   @keyframes addGlow {
@@ -602,7 +605,7 @@
                  0 2px 8px rgba(0,0,0,.25), 0 0 18px 3px color-mix(in srgb, var(--accent) 50%, transparent); }
   }
   /* 金屬掃光：每隔幾秒一道白光斜掃過去，像館內燈光掃過拋光黃銅。
-     用 ::after 蓋掉 .btn.primary 的右側白花押，改成斜向白光（id 選擇器特異度高，覆寫得掉）。 */
+     用 ::after 蓋掉 .btn.primary 的右側花飾，改成斜向白光（id 選擇器特異度高，覆寫得掉）。 */
   #addUrlBtn::after {
     content: ""; position: absolute; inset: 0; width: auto; height: auto; margin: 0; transform: none;
     pointer-events: none; opacity: 1;
@@ -1044,10 +1047,6 @@
   .yr-page h2:focus, #reviewTitle:focus { outline: none; box-shadow: none; }
   .yr-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
   :is(#reviewPage, #reviewDialog) .btn, #yearReviewBtn { backdrop-filter: none; filter: none; }
-  :is(#reviewPage, #reviewDialog) .btn.primary::before, :is(#reviewPage, #reviewDialog) .btn.primary::after {
-    /* file:// 不允許外部 SVG mask，直接使用透明底花飾。 */
-    width: 28px; background: url("../assets/yearly-review/button-flourish.svg") center / contain no-repeat;
-  }
   .yr-hero { display: grid; grid-template-columns: 1.07fr .93fr; align-items: center; margin-bottom: 20px; }
   .yr-hero .yr-label::before {
     content: ""; display: inline-block; width: 28px; height: 1px; margin-right: 10px; vertical-align: middle; background: var(--accent);
@@ -1070,15 +1069,21 @@
   .yr-stat small { display: block; font-size: 13px; color: var(--accent); }
   #reviewSource { display: grid; align-items: stretch; padding: 0; --art: none; }
   #reviewManual { --art: url("../assets/yearly-review/card-manual-tags.webp"); }
+  #reviewManual:enabled small { display: inline-flex; align-items: center; gap: 6px; }
+  #reviewManual:enabled small::after {
+    content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1px 1px 0;
+    transform: translateY(-1px) rotate(45deg);
+  }
+  #reviewManual[aria-expanded=true] small::after { transform: translateY(1px) rotate(225deg); }
   #reviewTop { --art: url("../assets/yearly-review/card-top-tag.webp"); padding-right: 42%; }
   #reviewTop strong { font-size: clamp(19px, 2.2vw, 29px); line-height: 1.4; }
   .yr-front, .yr-back {
     grid-area: 1/1; padding: 20px; backface-visibility: hidden; transition: transform .35s ease-out;
   }
   .yr-front { background: url("../assets/yearly-review/card-items.webp") no-repeat right bottom / auto min(80%, 13vw, 152px); }
-  .yr-back { text-align: center; text-wrap: balance; color: var(--ink); font-size: 16px; line-height: 1.55; transform: rotateY(180deg); }
-  .yr-back span { display: block; font-size: 12px; letter-spacing: .05em; color: var(--muted); }
-  .yr-back span:nth-child(2) { margin-top: 6px; }
+  .yr-back { text-align: center; color: var(--ink); padding: 16px 6px; font-size: 15px; line-height: 1.5; transform: rotateY(180deg); }
+  .yr-back b { display: block; font: 600 17px/1.4 var(--font-head); margin-bottom: 6px; }
+  .yr-back b span { white-space: nowrap; }
   .yr-back small { margin-top: 5px; }
   [aria-pressed=true] > .yr-front { transform: rotateY(-180deg); }
   [aria-pressed=true] > .yr-back { transform: rotateY(0); }
@@ -1099,16 +1104,20 @@
     .yr-hero picture { width: 79%; justify-self: end; mask-image: linear-gradient(to right, transparent 8%, #0003 40%, #000 78%); }
     .yr-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .yr-stat, .yr-front { padding: 14px; background-size: auto min(55%, 24vw); }
-    .yr-back { padding: 14px 4px; font-size: 14px; }
+    .yr-back { padding: 12px 4px; font-size: 14px; }
+    .yr-back b { font-size: 15px; }
     .yr-stat strong { font-size: 36px; }
     #reviewTop { grid-column: 1/-1; min-height: 112px; background-size: auto 88px; }
     #reviewTags { grid-row: 2; grid-column: 1/-1; }
     #reviewCover .yr-actions, #reviewDialog .yr-actions { flex-direction: column; align-items: stretch; }
-    :is(#reviewPage, #reviewDialog) .btn.primary::before, :is(#reviewPage, #reviewDialog) .btn.primary::after { width: 22px; }
   }
 
   /* ---------- 年度收藏牆 ---------- */
   #reviewWall { flex: 1; display: flex; flex-direction: column; min-height: min-content; gap: 14px; }
+  .yr-wall-head { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; }
+  .yr-wall-head h2 { font-size: clamp(22px, 3.65vw, 30px); }
+  .yr-wall-head .yr-sub { grid-column: 1; }
+  #reviewGrouping { grid-area: 1 / 2 / 3 / 3; }
   .yr-sub { color: var(--muted); margin: 4px 0 0; font-size: 15px; }
   .yr-controls { display: flex; align-items: center; gap: 8px; }
   .yr-controls .btn { padding: 8px 12px; }
@@ -1159,24 +1168,28 @@
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .yr-tile:not(.expanded):hover { z-index: 2; }
     .yr-tile:not(.expanded) .yr-face:hover span {
-      transform: perspective(650px) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg)); transition-duration: 60ms;
+      transform: perspective(650px) scale(1.08) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg)); transition-duration: 90ms;
     }
     .yr-face span::before { transition: opacity 240ms ease-out; background: radial-gradient(ellipse at top left, #fff9dcaa, transparent 68%); }
     .yr-face:hover span::after { display: none; }
     .yr-tile:not(.expanded) .yr-face:hover span::before { opacity: 1; }
   }
   @media (prefers-reduced-motion: reduce) { .yr-face span::after { animation: none; } }
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
     #reviewWall { gap: 10px; }
-    #reviewWall h2 { font-size: 20px; }
+    .yr-wall-head { gap: 6px; }
+    #reviewWall h2 { grid-column: 1/-1; font-size: 20px; }
+    #reviewWall .yr-sub { margin: 0; font-size: 13px; }
+    #reviewGrouping { grid-row: 2; gap: 5px; }
+    #reviewGrouping .btn { padding: 9px 7px; letter-spacing: .04em; }
     #reviewWall .yr-actions .btn { padding: 11px 9px; letter-spacing: .06em; }
     #reviewWall .yr-actions { gap: 6px; }
   }
   @media (max-height: 500px) {
-    #reviewWall { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; padding-block: 10px; gap: 8px; }
-    #reviewWall h2 { font-size: 16px; }
+    #reviewWall { padding-block: 10px; gap: 8px; }
+    #reviewWall h2 { grid-column: 1; font-size: 16px; }
+    #reviewGrouping { grid-row: 1; }
     #reviewWall .yr-sub { display: none; }
-    #reviewMosaic, #reviewWall .yr-actions { grid-column: 1/-1; }
     #reviewMosaic { min-height: 100px; }
   }
 
