@@ -5,7 +5,7 @@
 const reviewPoster = $("reviewPoster");
 const reviewBrandHeight = 188;
 const reviewWebsite = document.querySelector('link[rel="canonical"]').href;
-const reviewThreads = document.querySelector('.site-footer .social-link[href*="threads.com/"]').href;
+const reviewThreads = siteFooter.querySelector('.social-link[href*="threads.com/"]').href;
 const reviewArt = new Map();
 let reviewLocalScript;
 

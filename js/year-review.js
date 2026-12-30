@@ -4,6 +4,7 @@
    ===================================================================== */
 const REVIEW_HASH = "#year-review";
 const reviewPage = $("reviewPage"), reviewDialog = $("reviewDialog");
+const siteFooter = document.querySelector(".site-footer");
 const reviewMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const reviewNumber = n => n.toLocaleString("zh-Hant");
 const inReviewYear = it => new Date(itemTs(it)).getFullYear() === 2026;
@@ -131,6 +132,8 @@ function openReview() {
   reviewSnapshot = makeReviewSnapshot();
   renderReviewCover(reviewSnapshot);
   loadReviewThumbs(reviewSnapshot);
+  // 共用原有頁尾，保留社群連結、版號與更新紀錄的鍵盤操作。
+  reviewPage.appendChild(siteFooter);
   document.body.classList.add("yr-open");
   reviewPage.hidden = false;
   showReviewStep(history.state.review);
@@ -165,6 +168,7 @@ function exitReview() {
   clearReviewWall();
   hideToast();
   reviewPage.hidden = true;
+  reviewDialog.before(siteFooter);
   document.body.classList.remove("yr-open");
   reviewSnapshot = null;
   reviewDeferredThumbs?.();
@@ -175,6 +179,7 @@ function exitReview() {
 
 function reviewRoute() {
   if (!reviewLoaded) return;
+  if (reviewSnapshot && $("changelogDialog").classList.contains("show")) hideOverlay("changelogDialog");
   if (location.hash !== REVIEW_HASH) {
     if (reviewSnapshot) exitReview();
   } else if (!reviewSnapshot) reviewReady();

@@ -2,7 +2,6 @@
    review-share.js — 分享選取、即時預覽、文案與下載回饋
    ===================================================================== */
 let reviewSelection = null, reviewPaint = null, reviewCopyTimer;
-$("reviewFollow").href = reviewThreads;
 
 async function renderReviewShare() {
   const snapshot = reviewSnapshot;

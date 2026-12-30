@@ -43,10 +43,12 @@ function reviewExportError(ext) {
     ["回首頁", () => { closeReviewDialog(); $("reviewHome").click(); }]);
   showReviewDialog(png ? "圖片沒有成功產生" : "影片沒有成功產生",
     "已保留你的選取內容。請重試或返回預覽調整選取。", actions);
-  const follow = $("reviewFollow").cloneNode(true);
-  follow.removeAttribute("id");
-  follow.textContent = "回報錯誤";
-  $("reviewActions").appendChild(follow);
+  const report = document.createElement("a");
+  report.href = reviewThreads;
+  report.target = "_blank";
+  report.rel = "noopener noreferrer";
+  report.textContent = "回報錯誤";
+  $("reviewActions").appendChild(report);
 }
 
 async function exportReview(ext) {

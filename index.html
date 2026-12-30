@@ -182,86 +182,87 @@
 </dialog>
 
 <section id="reviewPage" aria-label="2026 年度回顧" hidden>
-  <div class="yr-bar">
-    <div class="yr-label"><img src="favicon.png" alt="">Year in Yarn · 2026</div>
-    <span id="reviewStep" aria-live="polite"></span>
-    <button class="btn" id="reviewBack" hidden>← 返回收藏牆</button>
-    <button class="btn" id="reviewHome">← 回首頁</button>
-  </div>
-  <div id="reviewCover" class="yr-page">
-    <div class="yr-hero">
-      <div>
-        <div class="yr-label">2026 · 我的織圖圖書館</div>
-        <h2 tabindex="-1">整整一年的<br><em>收藏與整理。</em></h2>
+  <div class="yr-story">
+    <div class="yr-bar">
+      <div class="yr-label"><img src="favicon.png" alt="">Year in Yarn · 2026</div>
+      <span id="reviewStep" aria-live="polite"></span>
+      <button class="btn" id="reviewBack" hidden>← 返回收藏牆</button>
+      <button class="btn" id="reviewHome">← 回首頁</button>
+    </div>
+    <div id="reviewCover" class="yr-page">
+      <div class="yr-hero">
+        <div>
+          <div class="yr-label">2026 · 我的織圖圖書館</div>
+          <h2 tabindex="-1">整整一年的<br><em>收藏與整理。</em></h2>
+        </div>
+        <picture>
+          <source media="(max-width: 600px)" srcset="assets/yearly-review/cover-mobile-textured.webp">
+          <img loading="lazy" src="assets/yearly-review/cover-desktop-textured.webp" alt="">
+        </picture>
       </div>
-      <picture>
-        <source media="(max-width: 600px)" srcset="assets/yearly-review/cover-mobile-textured.webp">
-        <img loading="lazy" src="assets/yearly-review/cover-desktop-textured.webp" alt="">
-      </picture>
-    </div>
-    <div class="yr-stats">
-      <button class="yr-stat" id="reviewSource" aria-pressed="false">
-        <span class="yr-front">
-          年度項目<strong id="reviewCount"></strong><small>查看來源 ↻</small>
-        </span>
-        <span class="yr-back" aria-hidden="true"></span>
-      </button>
-      <button class="yr-stat" id="reviewManual" aria-expanded="false" aria-controls="reviewTags">
-        手動標籤<strong></strong><small></small>
-      </button>
-      <div class="yr-stat" id="reviewTop">最常用標籤<strong></strong><small></small></div>
-      <div class="yr-tags" id="reviewTags" hidden></div>
-    </div>
-    <div class="yr-actions">
-      <span id="reviewDate"></span>
-      <button class="btn primary" id="reviewToWall">去看看收藏牆</button>
-    </div>
-  </div>
-  <div id="reviewWall" class="yr-page" hidden>
-    <div class="yr-wall-head">
-      <h2 tabindex="-1">每一格，都是下一件作品的起點。</h2>
-      <p class="yr-sub">2026 年度收藏牆</p>
-      <div class="yr-controls" id="reviewGrouping" hidden>
-        <button class="btn" id="reviewMixed" aria-pressed="true">全部混排</button>
-        <button class="btn" id="reviewGrouped" aria-pressed="false">按標籤分區</button>
+      <div class="yr-stats">
+        <button class="yr-stat" id="reviewSource" aria-pressed="false">
+          <span class="yr-front">
+            年度項目<strong id="reviewCount"></strong><small>查看來源 ↻</small>
+          </span>
+          <span class="yr-back" aria-hidden="true"></span>
+        </button>
+        <button class="yr-stat" id="reviewManual" aria-expanded="false" aria-controls="reviewTags">
+          手動標籤<strong></strong><small></small>
+        </button>
+        <div class="yr-stat" id="reviewTop">最常用標籤<strong></strong><small></small></div>
+        <div class="yr-tags" id="reviewTags" hidden></div>
+      </div>
+      <div class="yr-actions">
+        <span id="reviewDate"></span>
+        <button class="btn primary" id="reviewToWall">去看看收藏牆</button>
       </div>
     </div>
-    <div id="reviewMosaic" aria-label="收藏縮圖"></div>
-    <div class="yr-actions">
-      <button class="btn" id="reviewToCover">← 返回封面</button>
-      <button class="btn primary" id="reviewToShare">製作分享素材</button>
-    </div>
-  </div>
-  <div id="reviewShare" class="yr-page" hidden>
-    <h2 tabindex="-1">分享預覽</h2>
-    <p class="yr-sub">分享前請核對縮圖與統計，內容只在你的裝置上產生。</p>
-    <p id="reviewLoadingText" role="status">正在讀取已存縮圖…</p>
-    <div class="yr-split" id="reviewSettings" hidden>
-      <div class="yr-preview">
-        <canvas id="reviewPoster" width="1080" height="1920" aria-label="分享素材預覽"></canvas>
-        <div class="yr-downloads">
-          <button class="btn primary" id="reviewVideo" disabled hidden>下載影片</button>
-          <button class="btn" id="reviewPNG" disabled>下載 PNG</button>
-          <button class="btn" id="reviewCopy">複製個人化分享文案</button>
+    <div id="reviewWall" class="yr-page" hidden>
+      <div class="yr-wall-head">
+        <h2 tabindex="-1">每一格，都是下一件作品的起點。</h2>
+        <p class="yr-sub">2026 年度收藏牆</p>
+        <div class="yr-controls" id="reviewGrouping" hidden>
+          <button class="btn" id="reviewMixed" aria-pressed="true">全部混排</button>
+          <button class="btn" id="reviewGrouped" aria-pressed="false">按標籤分區</button>
         </div>
       </div>
-      <div class="yr-settings">
-        <h3>輸出設定</h3>
-        <div class="yr-controls">比例
-          <button class="btn" id="reviewPortrait" aria-pressed="true">9:16</button>
-          <button class="btn" id="reviewSquare" aria-pressed="false">1:1</button>
+      <div id="reviewMosaic" aria-label="收藏縮圖"></div>
+      <div class="yr-actions">
+        <button class="btn" id="reviewToCover">← 返回封面</button>
+        <button class="btn primary" id="reviewToShare">製作分享素材</button>
+      </div>
+    </div>
+    <div id="reviewShare" class="yr-page" hidden>
+      <h2 tabindex="-1">分享預覽</h2>
+      <p class="yr-sub">分享前請核對縮圖與統計，內容只在你的裝置上產生。</p>
+      <p id="reviewLoadingText" role="status">正在讀取已存縮圖…</p>
+      <div class="yr-split" id="reviewSettings" hidden>
+        <div class="yr-preview">
+          <canvas id="reviewPoster" width="1080" height="1920" aria-label="分享素材預覽"></canvas>
+          <div class="yr-downloads">
+            <button class="btn primary" id="reviewVideo" disabled hidden>下載影片</button>
+            <button class="btn" id="reviewPNG" disabled>下載 PNG</button>
+            <button class="btn" id="reviewCopy">複製個人化分享文案</button>
+          </div>
         </div>
-        <label id="reviewSortRow"><input id="reviewSort" type="checkbox">按標籤排列</label>
-        <p id="reviewWarning" hidden>素材會顯示各區標籤名稱，可能公開資料夾名稱。請先核對預覽。</p>
-        <h3>分享內容</h3>
-        <div id="reviewStats"></div>
-        <div class="yr-picker">
-          <button class="btn" id="reviewPick" aria-expanded="false" aria-controls="reviewChoices"></button>
-          <label><input id="reviewAll" type="checkbox">全選</label>
+        <div class="yr-settings">
+          <h3>輸出設定</h3>
+          <div class="yr-controls">比例
+            <button class="btn" id="reviewPortrait" aria-pressed="true">9:16</button>
+            <button class="btn" id="reviewSquare" aria-pressed="false">1:1</button>
+          </div>
+          <label id="reviewSortRow"><input id="reviewSort" type="checkbox">按標籤排列</label>
+          <p id="reviewWarning" hidden>素材會顯示各區標籤名稱，可能公開資料夾名稱。請先核對預覽。</p>
+          <h3>分享內容</h3>
+          <div id="reviewStats"></div>
+          <div class="yr-picker">
+            <button class="btn" id="reviewPick" aria-expanded="false" aria-controls="reviewChoices"></button>
+            <label><input id="reviewAll" type="checkbox">全選</label>
+          </div>
+          <div id="reviewChoices" hidden></div>
+          <p>縮圖可能包含圖樣內容，請確認要公開的範圍。</p>
         </div>
-        <div id="reviewChoices" hidden></div>
-        <p>縮圖可能包含圖樣內容，請確認要公開的範圍。</p>
-        <a class="yr-link" id="reviewFollow" target="_blank" rel="noopener noreferrer">追蹤創作者 · Threads ↗</a>
       </div>
     </div>
   </div>

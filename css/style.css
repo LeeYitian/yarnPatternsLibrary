@@ -1011,13 +1011,18 @@
 
   /* ---------- 年度回顧：全版頁、提示與封面 ---------- */
   body.yr-open, body:has(#reviewDialog[open]) { overflow: hidden; }
-  body.yr-open > :is(header, main, footer, .dock, .filterbar, #obUpgrade) { visibility: hidden; }
+  body.yr-open > :is(header, main, .dock, .filterbar, #obUpgrade) { visibility: hidden; }
   body.yr-open .toast { width: max-content; }
   #reviewPage:not([hidden]) {
     display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 30; overflow: auto; overscroll-behavior: contain;
     background: var(--page-bg); background-attachment: fixed;
   }
   #reviewPage [hidden] { display: none; }
+  .yr-story { flex: 1 0 auto; display: flex; flex-direction: column; }
+  /* 收藏牆保留整個視窗，往下捲才露出頁尾。 */
+  .yr-story:has(#reviewWall:not([hidden])) { min-height: 100%; }
+  #reviewPage .site-footer { position: relative; flex: none; }
+  #reviewPage #yearReviewBtn { display: none; }
   #reviewDialog {
     width: min(520px, 100% - 32px); max-width: none; max-height: none; padding: 0;
     background: transparent; border: 0; color: var(--ink); overflow: visible;
@@ -1223,7 +1228,6 @@
     display: block; width: 100%; resize: vertical; margin-top: 10px; padding: 10px;
     font: 15px/1.6 var(--font-body); background: var(--bg2); color: var(--ink); border: 1px solid var(--line); border-radius: 4px;
   }
-  .yr-link { display: inline-block; color: var(--accent); margin-top: 16px; font-size: 14px; }
   @media (max-width: 760px) {
     .yr-split { grid-template-columns: minmax(0, 1fr); gap: 18px; }
     #reviewPoster { width: min(100%, 39dvh, 340px); }
@@ -1237,4 +1241,4 @@
 
   #reviewDialog progress { display: block; width: 100%; height: 14px; margin-top: 16px; accent-color: var(--accent); }
   #reviewMessage progress + small { display: block; margin-top: 6px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  #reviewActions .yr-link { margin: 0; }
+  #reviewActions a { color: var(--accent); font-size: 14px; }
