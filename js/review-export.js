@@ -85,37 +85,87 @@ async function exportReview(ext) {
   }
 }
 
-// 前後各半秒全景，中間兩輪各三秒。每輪依標籤掃過白銀高光，再回到原構圖。
+// CSS ease-out = cubic-bezier(0, 0, .58, 1)，以時間反解曲線，讓影片與收藏牆同速漸亮／淡出。
+function reviewLightEase(time) {
+  if (time <= 0) return 0;
+  if (time >= 1) return 1;
+  let low = 0, high = 1;
+  for (let i = 0; i < 16; i++) {
+    const t = (low + high) / 2;
+    const x = 3 * (1 - t) * t * t * .58 + t * t * t;
+    if (x < time) low = t;
+    else high = t;
+  }
+  const t = (low + high) / 2;
+  return 3 * (1 - t) * t * t + t * t * t;
+}
+
+function reviewLightLevel(time, phase) {
+  const { cycle, stagger, peak, end } = reviewLightTiming;
+  const elapsed = time - phase * stagger;
+  if (elapsed <= 0) return 0;
+  const age = (elapsed % cycle) / cycle;
+  if (age >= end) return 0;
+  return .85 * (age < peak ? reviewLightEase(age / peak) : 1 - reviewLightEase((age - peak) / (end - peak)));
+}
+
+// 兩輪相隔完整的收藏牆週期；最後一組淡出後只留半秒，不補滿空白週期。
+function reviewVideoTiming(tiles) {
+  if (!tiles.length) return { offset: -.5, duration: 7 };
+  const firstPhase = tiles.reduce((first, t) => Math.min(first, t.phase), 1);
+  const lastPhase = tiles.reduce((last, t) => Math.max(last, t.phase), 0);
+  // 取消前面的標籤後，裁掉開頭空等的時間；保留所選標籤之間原有的間隔。
+  return {
+    offset: firstPhase * reviewLightTiming.stagger - .5,
+    duration: 1 + reviewLightTiming.cycle + (lastPhase - firstPhase) * reviewLightTiming.stagger +
+      reviewLightTiming.cycle * reviewLightTiming.end
+  };
+}
+
 // 每格從原始構圖重畫，光效只看畫格時間。滑鼠、卡片放大及 CSS 動畫均不參與。
-function drawReviewFrame(ctx, base, tiles, time) {
+function drawReviewFrame(ctx, base, tiles, time, timing = reviewVideoTiming(tiles)) {
   ctx.drawImage(base, 0, 0);
-  if (time <= .5 || time >= 6.5) return;
-  const cycle = (time - .5) % 3;
-  for (const t of tiles) {
-    const age = (cycle - t.phase * 2.1) / .9;
-    if (age <= 0 || age >= 1) continue;
-    const light = Math.sin(age * Math.PI);
+  if (time <= .5 || time >= timing.duration - .5) return;
+  const levels = new Map();
+  const lit = tiles.map(t => {
+    if (!levels.has(t.phase)) levels.set(t.phase, reviewLightLevel(time + timing.offset, t.phase));
+    return { tile: t, light: levels.get(t.phase) };
+  }).filter(t => t.light > 0);
+  if (!lit.length) return;
+
+  // 先挖除全部卡片，再畫背光。光暈只落在卡片外側，不會洗白自己或相鄰縮圖。
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, base.width, base.height);
+  for (const t of tiles) ctx.rect(t.x, t.y, t.w, t.h);
+  ctx.clip("evenodd");
+  for (const { tile: t, light } of lit) {
     ctx.save();
+    const bounds = t.lightBounds;
     ctx.beginPath();
-    ctx.rect(t.x, t.y, t.w, t.h);
+    ctx.rect(bounds.x, bounds.y, bounds.w, bounds.h);
     ctx.clip();
-    // 銀白底光搭配移動的斜向亮帶，亮帶從左上掃到右下。
-    ctx.fillStyle = "#e5ebf1";
-    ctx.globalAlpha = light * .32;
+    const spread = Math.min(28, t.w * .18, t.h * .18);
+    ctx.globalAlpha = light;
+    ctx.fillStyle = "#ffffff";
+    ctx.shadowColor = "rgba(184, 204, 230, .8)";
+    ctx.shadowBlur = spread;
     ctx.fillRect(t.x, t.y, t.w, t.h);
-    const offset = (age * 2 - .5) * t.w;
-    const gradient = ctx.createLinearGradient(t.x + offset - t.w * .55, t.y, t.x + offset + t.w * .3, t.y + t.h * .3);
-    gradient.addColorStop(0, "#ffffff00");
-    gradient.addColorStop(.45, "#ffffffff");
-    gradient.addColorStop(.65, "#e1e8eff0");
-    gradient.addColorStop(1, "#ffffff00");
-    ctx.fillStyle = gradient;
-    ctx.globalAlpha = light * .95;
+    ctx.shadowColor = "#ffffff";
+    ctx.shadowBlur = spread * .35;
     ctx.fillRect(t.x, t.y, t.w, t.h);
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // 固定的細亮邊隨背光呼吸，卡面中央保持原圖，不再有移動的表層亮帶。
+  for (const { tile: t, light } of lit) {
+    ctx.save();
     ctx.strokeStyle = "#ffffff";
-    ctx.globalAlpha = light * .85;
-    ctx.lineWidth = Math.min(4, t.w * .06, t.h * .06);
-    ctx.strokeRect(t.x, t.y, t.w, t.h);
+    ctx.globalAlpha = light;
+    const edge = Math.min(3, t.w * .035, t.h * .035);
+    ctx.lineWidth = edge;
+    ctx.strokeRect(t.x + edge / 2, t.y + edge / 2, t.w - edge, t.h - edge);
     ctx.restore();
   }
 }
@@ -125,7 +175,8 @@ function recordReview(job, base, tiles, mime, progress) {
     const canvas = document.createElement("canvas");
     canvas.width = base.width; canvas.height = base.height;
     const ctx = canvas.getContext("2d", { alpha: false });
-    const fps = 30, seconds = 7;
+    const timing = reviewVideoTiming(tiles);
+    const fps = 30, frames = Math.ceil(timing.duration * fps);
     // captureStream 建立當下就可能擷取第一格，先畫好構圖以免影片開頭黑屏。
     ctx.drawImage(base, 0, 0);
     const stream = canvas.captureStream(fps);
@@ -145,8 +196,8 @@ function recordReview(job, base, tiles, mime, progress) {
       recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6500000 });
       recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
       recorder.onerror = e => finish(e.error || new Error("影片編碼失敗"));
-      recorder.onstop = () => finish(last < fps * seconds ? new Error("錄製中斷") : null);
-      progress.max = seconds * fps;
+      recorder.onstop = () => finish(last < frames ? new Error("錄製中斷") : null);
+      progress.max = frames;
       progress.value = 0;
       const percent = document.createElement("span");
       $("reviewMessage").appendChild(percent);
@@ -158,7 +209,7 @@ function recordReview(job, base, tiles, mime, progress) {
           const index = Math.min(progress.max, Math.floor((now - start) * fps / 1000));
           if (index > last) {
             last = index;
-            drawReviewFrame(ctx, base, tiles, index / fps);
+            drawReviewFrame(ctx, base, tiles, index / fps, timing);
             progress.value = index;
             percent.textContent = Math.floor(index * 100 / progress.max) + "%";
           }

@@ -5,6 +5,13 @@ const reviewMosaic = $("reviewMosaic");
 let reviewThumbs = [], reviewLoading = null, reviewByTag = false;
 let reviewExpanded = null;
 const reviewWalls = new Map();   // 混排、分區各建一次；切換時搬動節點
+// 收藏牆與影片共用週期、標籤延遲；漸亮／淡出對應 CSS yrShine 的 10%／25%。
+const reviewLightTiming = { cycle: 7, stagger: 3, peak: .1, end: .25 };
+
+function reviewLightPhase(it, group, order) {
+  const key = group ? group.key : (it.tags.length ? tagKey(it.tags[0].name) : undefined);
+  return (order.get(key) ?? order.size) / Math.max(1, order.size);
+}
 
 function loadReviewThumbs(snapshot) {
   // 不走畫廊的 makeThumb／paintUrlThumb：快取沒命中時也不讀磁碟或外部 URL。
@@ -152,7 +159,8 @@ function reviewTile(it, phase) {
     img.alt = "";
     face.appendChild(img);
   } else face.textContent = "◇";
-  face.style.animationDelay = `${phase * 3}s`;
+  face.style.setProperty("--yr-light-cycle", `${reviewLightTiming.cycle}s`);
+  face.style.animationDelay = `${phase * reviewLightTiming.stagger}s`;
   btn.onclick = () => {
     const open = tile !== reviewExpanded;
     collapseReviewTile();
@@ -170,7 +178,7 @@ function buildReviewWall() {
   const groups = reviewGroups(reviewThumbs, reviewByTag);
   const nodes = [];
   const order = new Map(reviewSnapshot.tags.map((t, i) => [t.key, i]));
-  groups.forEach((group, i) => {
+  groups.forEach(group => {
     if (group.display) {
       const title = document.createElement("div");
       title.className = "yr-group";
@@ -178,8 +186,7 @@ function buildReviewWall() {
       nodes.push(title);
     }
     for (const it of group.items) {
-      const index = reviewByTag ? i : (it.tags.length ? order.get(tagKey(it.tags[0].name)) : order.size);
-      nodes.push(reviewTile(it, index / Math.max(1, order.size)));
+      nodes.push(reviewTile(it, reviewLightPhase(it, reviewByTag ? group : null, order)));
     }
   });
   return { groups, nodes };

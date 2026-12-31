@@ -106,8 +106,9 @@ async function paintReviewPoster(selection) {
   const boxes = reviewLayout(groups, 836, bottom - y, 44);
   const order = new Map(reviewSnapshot.tags.map((tag, i) => [tag.key, i]));
   const tiles = [];
-  boxes.forEach((box, index) => {
+  boxes.forEach(box => {
     const left = 122 + box.x, start = y + box.y;
+    const lightBounds = { x: left, y: start + box.head, w: box.w, h: box.h - box.head };
     if (box.head) {
       ctx.save();
       ctx.beginPath();
@@ -120,8 +121,8 @@ async function paintReviewPoster(selection) {
     for (const t of box.tiles) {
       const x = left + t.x, y = start + box.head + t.y;
       ctx.drawImage(t.it.image, x, y, t.w, t.h);
-      const phase = selection.grouped ? index : (t.it.tags.length ? order.get(tagKey(t.it.tags[0].name)) : order.size);
-      tiles.push({ x, y, w: t.w, h: t.h, phase: phase / Math.max(1, order.size) });
+      const phase = reviewLightPhase(t.it, selection.grouped ? box.group : null, order);
+      tiles.push({ x, y, w: t.w, h: t.h, phase, lightBounds });
     }
   });
   return tiles;
