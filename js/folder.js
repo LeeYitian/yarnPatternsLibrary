@@ -18,6 +18,14 @@ async function start(forcePick, feedback) {
   let handle;
   try { handle = await getHandle(forcePick); } catch (e) { return; }
 
+  // 清單確定後可預告年度回顧，整批完成才開放進入。
+  reviewScanning = true;
+  $("yearReviewBtn").hidden = true;
+  try { await loadFolder(handle, forcePick, feedback); }
+  finally { reviewScanning = false; reviewReady(); }
+}
+
+async function loadFolder(handle, forcePick, feedback) {
   // 舊狀態快照：供「重新整理」差異統計與移動偵測（spec §11.1.2、subfolder-spec §5.6）。
   // key 用 path（無 path 的舊快取 fallback 檔名）：子資料夾後不同資料夾可能有同名檔（subfolder-spec §2.2）。
   const oldItems = items.map(it => ({ path: it.path || it.name, name: it.name, size: it.size, lastModified: it.lastModified }));
@@ -70,6 +78,13 @@ async function start(forcePick, feedback) {
   // 讀 links.md → parse → urls（含災難復原，spec §6.3 步驟3、§7）
   status.textContent = "讀取 links.md…";
   urls = await loadUrls();
+  let thumbNotice = "";
+  try {
+    if (await migrateYouTubeThumbs()) thumbNotice = youtubeThumbNotice;
+  } catch (e) {
+    console.warn("[lib] 舊 YouTube 縮圖轉換未完成：", e);
+    thumbNotice = "YouTube 縮圖未能保存，請確認資料夾可寫入後重新整理。";
+  }
   // 讀 files.md → parse → filesMap（本機檔案的手動 tag；只讀不寫，含災難復原，tag-spec §6.1）
   filesMap = await loadFiles();
 
@@ -78,8 +93,9 @@ async function start(forcePick, feedback) {
   if (forcePick) maybeAutoOnboarding();
   // 掃出子資料夾且 folder-tag 偏好尚未詢問（null）→ 單獨播放「資料夾標籤」步驟讓使用者選擇
   // （tag-spec §4a／onboarding-spec §9.2；新使用者正在跑整場教學時 obOn=true 不重複問）
-  if (!obOn && hasSubfolderFiles() && foldertagPref() === null) playFoldertagStep();
-  await generateThumbs();
+  // 年度邀請的自動更新已有準備中彈窗，不再疊開資料夾標籤教學。
+  if (!obOn && !reviewThumbRefresh && hasSubfolderFiles() && foldertagPref() === null) playFoldertagStep();
+  await prepareReviewCovers(generateThumbs, "產生封面");
   paintAllUrlThumbs();
   status.textContent = "";
 
@@ -98,8 +114,9 @@ async function start(forcePick, feedback) {
       if (movedL) parts.push(`移動 ${movedL}`);
       msg += `<br>（${parts.join("、")}）`;
     }
-    toast(msg);
+    toast(thumbNotice ? msg + "<br>" + thumbNotice : msg, !!thumbNotice);
   }
+  else if (thumbNotice) toast(thumbNotice, true);
 }
 
 // 移動偵測（subfolder-spec §5.6）：消失與新出現的項目用「檔名+size+lastModified」簽章一對一配對。

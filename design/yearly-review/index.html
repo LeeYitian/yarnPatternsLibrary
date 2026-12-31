@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Year in Yarn · 年度回顧設計準則</title>
+  <link rel="icon" href="../../favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Noto+Serif+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./guide.css">
+  <script src="./guide.js" defer></script>
+</head>
+<body>
+  <header class="guide-header">
+    <div class="brand"><img src="../../favicon.png" alt=""><div><span class="eyebrow">Yarn Patterns Library</span><strong>年度回顧設計準則</strong></div></div>
+    <div class="header-tools">
+      <span class="tool-label">預覽模式</span>
+      <div class="segmented" aria-label="預覽尺寸"><button data-size="desktop" aria-pressed="true">桌面</button><button data-size="mobile" aria-pressed="false">手機</button></div>
+      <button id="theme" class="icon-button" type="button" aria-label="切換明暗模式" title="切換明暗模式"></button>
+    </div>
+  </header>
+  <div class="guide-layout">
+    <aside class="guide-nav" aria-label="設計稿章節">
+      <div class="nav-caption">設計稿索引 <span> / INDEX</span></div>
+      <nav id="navigation"></nav>
+      <div class="nav-foot"><span class="eyebrow">Scope</span><p>2026 固定年度<br>本機處理 · MVP</p></div>
+    </aside>
+    <main id="main" class="guide-main">
+      <div id="chapter-heading" class="chapter-heading"></div>
+      <div id="scene-options" class="scene-options"></div>
+      <section class="preview-shell" aria-label="介面預覽">
+        <div class="preview-chrome"><span><i></i> 介面預覽 · 示意資料</span><span id="viewport-label">Desktop</span></div>
+        <div class="preview-bed"><div id="stage" class="stage"></div></div>
+      </section>
+      <section id="notes" class="notes" aria-label="開發設計準則"></section>
+    </main>
+  </div>
+  <noscript>請啟用 JavaScript 以切換設計稿與預覽狀態。</noscript>
+</body>
+</html>

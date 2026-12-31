@@ -54,7 +54,9 @@ async function init() {
   if (items.length || urls.length) {
     showLibrary();
     render();
-    fillThumbsFromCache();
+    // 直達回顧時延後畫廊上圖，避免背景抓 YouTube 或向資料夾要求讀取權限。
+    if (location.hash === REVIEW_HASH && allItems().some(inReviewYear)) reviewDeferredThumbs = fillThumbsFromCache;
+    else prepareReviewCovers(fillThumbsFromCache, "載入封面");
     maybeSubfolderToast();
   } else showIntro();
   obMaybeUpgradeToast(); // 後續開 app（cache 直出）：教學大升版才跳可點 toast
@@ -122,4 +124,4 @@ function showLibrary() {
 // 啟動：必須放在 introReveal／introObserver／showIntro 等定義「之後」再呼叫。
 // 否則不支援 File System API 的瀏覽器（iOS Safari／Chrome、Android Chrome）會在 init()
 // 同步走進 showIntro()，此時 introObserver 仍在 TDZ → ReferenceError，導致 .why 不顯示。
-init();
+init().then(reviewReady);

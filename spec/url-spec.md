@@ -18,7 +18,7 @@
 ### 此次涵蓋
 
 1. URL 條目的新增、顯示、編輯、刪除、點擊開啟(此處「URL」一律指網頁 / 影音的 `https://...`)
-2. 縮圖:使用者手動上傳(檔案選擇、拖拉、剪貼簿三種方式) + YouTube 自動推算
+2. 縮圖:使用者手動上傳(檔案選擇、拖拉、剪貼簿三種方式) + YouTube 自動下載並保存
 3. Markdown 格式儲存與解析
 4. **Cache-first 架構**:開 app 從 IndexedDB cache 直出,使用者按「重新整理」才重讀 markdown + 掃資料夾
 5. Markdown 損毀時的**自動還原**流程(從 IndexedDB cache 重建)
@@ -44,7 +44,7 @@
 ```
 使用者選的資料夾/
 ├─ links.md                ← URL 條目的 metadata(唯一真相)
-├─ thumbs/                 ← 使用者上傳的 URL 縮圖
+├─ thumbs/                 ← 使用者上傳或 YouTube 自動下載的 URL 縮圖
 │  ├─ a3f8c9d2bc11.webp
 │  └─ ...
 └─ (使用者原本的 PDF / 圖片)
@@ -68,7 +68,8 @@
 # Yarn Library URLs
 
 - [Lace Knitting Basics](https://www.youtube.com/watch?v=abc12345678)
-  - thumb: youtube:abc12345678
+  - thumb: thumbs/4ad43e13a98c.webp
+  - thumb-source: youtube:abc12345678
   - added: 2026-06-17
 
 - [Sock Heel Walkthrough](https://www.bilibili.com/video/BV1xx411c7mD)
@@ -87,6 +88,7 @@
 | `- [Title](url)` | 一筆 URL 條目;`url` 含 `://` | **是** |
 | `- thumb: ...` | 縮圖來源(見 §5) | 否 |
 | `- added: YYYY-MM-DD` | 加入日期 | 否 |
+| `- thumb-source: youtube:影片ID` | 自動縮圖來源；自行上傳時移除此欄 | 否 |
 
 **順序**:Markdown 內條目順序 = 加入順序(append 到尾巴)。畫面顯示時可由使用者用現有的排序選項重排,但不會寫回 markdown。
 
@@ -104,11 +106,18 @@
 
 ### 5.1 URL 條目的縮圖來源優先序
 
-1. Markdown 的 `thumb:` 欄位指定值
-2. 從 URL 偵測到的已知平台(目前只有 YouTube),組縮圖網址
+1. Markdown 的 `thumb: thumbs/...webp`：先讀 IndexedDB，沒有快取才在已授權時讀取同名本機縮圖並補回快取。
+2. 本機縮圖遺失、無權限或解碼失敗，與一般連結相同，改用網站 icon；不重新下載 YouTube 圖片。
 3. **fallback**:repo 內既有的 `favicon.png`
 
-### 5.2 已知平台自動組縮圖(第一版只做 YouTube)
+### 5.2 YouTube 自動縮圖保存
+
+- 新增收藏時，若沒有自行上傳縮圖，以 CORS fetch 取得 YouTube 圖片，最長等待 10 秒。解碼成功後沿用 §5.3 的 WebP 壓縮及 `thumbs/` 寫檔流程，同時存入 IndexedDB `thumbs`，key 為 `urlthumb:thumbs/{hash}.webp`。
+- `links.md` 的 `thumb` 改存本機檔案路徑，另以 `thumb-source: youtube:影片ID` 區分自動圖與使用者自行貼圖。
+- 下載失敗、逾時或圖片無法解碼：仍保存收藏，記錄 `thumb: favicon.png`，toast 提示「YouTube 縮圖下載失敗，已改用網站圖示。需要縮圖的話，請編輯收藏並自行貼上圖片。」不自動重試、不定期更新。
+- 寫檔／權限失敗沿用既有儲存錯誤處理，不當成下載失敗。
+- 選取或重新整理資料夾時，一次性轉換舊 `youtube:影片ID` 與尚未指定縮圖的 YouTube 收藏，最多同時下載 3 張。轉換需寫入權限；自行貼圖與已轉換項目不動。失敗也記錄 icon，避免反覆下載。一般開 app 僅使用快取，未轉換項目暫用網站 icon。年度回顧邀請是例外：有舊項目時自動重新整理一次，有讀寫權限即轉存；沒有權限則提供按鈕授權更新。已有本機縮圖、自訂圖或失敗 icon 不重抓，沒有待轉換項目就不自動重新整理。
+- 更換網址時，自動縮圖依新網址重新取得；改為一般網址則用網站 icon。自行貼圖保持優先，不因換網址覆蓋。自行貼圖後移除 `thumb-source`。
 
 | 平台 | URL 偵測 pattern | 縮圖規則 | 第一版 |
 |---|---|---|---|
@@ -144,13 +153,13 @@
 理由:
 - 數量多(每個 PDF / 圖片都要),寫到 `thumbs/` 會把資料夾搞得很亂
 - 都能隨時重生(成本可控),所以「磁碟存」沒額外價值
-- 跟 URL 上傳的縮圖區隔開,語意更清楚:`thumbs/` 是「使用者選擇要存的圖」,IndexedDB 是「app 自動生成的快取」
+- `thumbs/` 保存 URL 收藏的手動與自動縮圖；IndexedDB 保存其顯示快取，以及可重新產生的本機檔案封面。
 
 ---
 
 ## 6. 資料流
 
-> 設計原則:**沿用既有的 cache-first 架構**。開 app 從 IndexedDB cache 直出,不碰資料夾;任何掃描 / 寫入只在使用者明確操作時觸發。
+> 設計原則:**沿用既有的 cache-first 架構**。開 app 從 IndexedDB cache 直出,不碰資料夾;一般掃描 / 寫入由使用者操作觸發；年度回顧邀請可在已有權限且仍有舊 YouTube 縮圖時，自動重新整理一次（§5.2）。
 >
 > 本機檔案的部分完全沿用 About.md §5(讀 `kv.items` 直出 / refresh 時掃資料夾),URL 的部分是這次新加的、獨立並行。兩者沒有耦合。
 
@@ -161,7 +170,7 @@
    讀 IndexedDB.kv.urls  → URL 條目陣列
 2. 合併渲染:
    - 本機檔案縮圖從 IndexedDB.thumbs 取
-   - URL 縮圖:youtube:xxx 直接 <img>;thumbs/xxx.webp 需要時才向 dirHandle 要授權
+   - URL 縮圖：先讀 IndexedDB；缺少快取時才讀已授權的 thumbs/ 本機檔案，不能讀取就退回網站 icon，不抓遠端圖。
 3. 讀 IndexedDB.kv.dir 備用(給「重新整理」、「新增 URL」、「開啟檔案」用)
 4. 兩個 cache 都空 → 顯示首頁說明,等使用者選資料夾(走 §6.2)
 ```
@@ -208,9 +217,9 @@
 
 ```
 1. 使用者貼 URL → 偵測平台
-2. YouTube → 預覽 auto-thumb;其他 → 預覽 favicon
+2. YouTube → 顯示自動縮圖提示；儲存時才下載
 3. 使用者填:標題(必填)、自訂縮圖(可選,三種上傳方式)
-4. 若有上傳縮圖:壓縮 → 寫入 thumbs/{hash}.webp(需要 dirHandle,可能跳授權)
+4. 有上傳縮圖則優先使用；否則 YouTube 下載圖片。壓縮 → 寫入 thumbs/{hash}.webp → IndexedDB(需要 dirHandle,可能跳授權)
 5. 讀 links.md 文字內容並 re-parse(順便更新 cache)
    - 不存在 → 從空 markdown 開始
    - 解析失敗 → 觸發 §7 災難復原,完成後重試本流程
@@ -228,7 +237,7 @@
 
 ```
 1. 點卡片的「編輯」按鈕 → 開對話框,預填現有資料(來自 cache,可能與磁碟略有差異)
-2. 改變 URL:偵測平台、舊縮圖檔(若是 thumbs/xxx.webp)hash 失效
+2. 改變 URL：自行貼圖保留；自動縮圖依 §5.2 換圖，不讓舊影片圖繼續對應另一部影片。
    - 保留舊縮圖檔不刪(避免誤刪),下次手動清理時處理
 3. 改變縮圖:同 §6.4 步驟 4
 4. 讀 links.md 文字內容並 re-parse(順便更新 cache)
@@ -340,7 +349,7 @@
 **保留(About.md 既有,不動)**:
 - `kv.items`:本機檔案 scan 結果的快取
 - `kv.dir`:dirHandle 序列化儲存
-- `thumbs` store:本機檔案封面快取
+- `thumbs` store:本機檔案封面與 URL 縮圖快取
 
 **`kv.urls` 的職責邊界**(重要):
 - 是 **read-side cache**:純粹「上次 markdown parse 的結果存起來」,給開 app 快速渲染用
@@ -382,7 +391,7 @@
 | Q6 | markdown 損毀的 UX | **整份壞掉**(0 筆可解析)才自動從 IndexedDB **同資料夾** cache 還原 + 跳非阻斷通知 + 保留 `.broken-` 備份(見 §7.2、`broken-file-recovery-spec.md`);備份失敗則中止不覆蓋原檔。**只壞一兩行**容錯略過、不備份。不彈對話框讓使用者選 |
 | Q7 | 不認識網域要不要抓 favicon | 不抓第三方服務,直接用 repo 內的 `favicon.png` 當預設 |
 | Q8 | 本機檔案要不要進 markdown | **不要**。本機檔案沿用 About.md §5 既有的「掃資料夾直出 + `kv.items` 快取」設計,與 URL 完全解耦 |
-| Q9 | 何時掃描資料夾 | **只在使用者按「重新整理」或首次設定時**觸發,不在開 app 時自動掃。保留 cache-first 開 app 速度 |
+| Q9 | 何時掃描資料夾 | 一般只在使用者按「重新整理」或首次設定時觸發；年度邀請若偵測到舊 YouTube 縮圖，可在已有權限時自動重新整理一次。無待轉換項目仍保留 cache-first 開 app 速度 |
 | Q10 | IndexedDB 角色 | `kv.urls` 是 read-side cache + 災難復原副本;`links.md` 永遠是 source of truth |
 | Q11 | 備份策略 | **不做任何資料夾內備份**(沒有 .bak、沒有匯出按鈕)。災難復原全靠 `kv.urls` cache + UI 提示使用者勤按重新整理 |
 

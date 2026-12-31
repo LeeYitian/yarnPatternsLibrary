@@ -259,6 +259,9 @@ Academia ／ 古典學院風（圖書館 ／ 古籍手稿氛圍），支援系�
 }
 .btn.primary::before { margin-right: 10px; }
 .btn.primary::after  { margin-left: 10px; transform: scaleX(-1); }
+@media (max-width: 600px) {
+  .btn.primary::before, .btn.primary::after { width: 22px; }
+}
 ```
 
 > 只加在文字主按鈕（如「選擇資料夾」「開啟檔案」「我知道了」）。icon 鈕、dock 鈕、設定選單項目、`#addUrlBtn` **不要加**（§7.1 例外）。
@@ -308,7 +311,7 @@ CSS：
 | 卡片封面內襯線 | `.thumb::after` | inset 1px | 固定 | 白 16% |
 | 燈箱四角框角 | `.stage .frame::before / ::after` | 56px | .96 ／ — | 主題暖色 + 柔焦陰影（`--sprig`） |
 | 燈箱框內襯線 | `.stage .frame` box-shadow | inset 1px | 固定 | 白 14% |
-| 按鈕花押 | `.btn.primary::before / ::after` | 24×11px | .92 ／ — | `--accent-ink`（`--swash`） |
+| 按鈕花押 | `.btn.primary::before / ::after` | 28×11px，手機 22×11px | .92 ／ — | 年度回顧花飾（`--swash`） |
 | 對話框四角 | `.dialog::before / ::after` | 40 ～ 48px | .9 ／ — | 主題暖色 + 柔焦陰影（`--sprig`） |
 
 擺放：框角朝中心生長；右下 ／ 右側用 `rotate(180deg)` 或 `scaleX(-1)` 鏡像。
@@ -333,7 +336,7 @@ CSS：
 - [ ] 卡片左上、右下出現主題暖色框角符號（捲軸 + 角寶石 + 閃星）；hover 變亮；其餘兩角留白。
 - [ ] 暖色框角在**淺底織圖**與**深色照片**縮圖上**都清楚可讀**（靠 SVG 柔焦陰影）。
 - [ ] 卡片封面有一圈極淡白色內襯線。
-- [ ] 「選擇資料夾」「開啟檔案」兩側出現高對比捲花，左右對稱鏡像。
+- [ ] 「選擇資料夾」「開啟檔案」兩側與年度回顧使用相同花飾，左右對稱鏡像。
 - [ ] 燈箱四角是框角線條（非 L 形直角），框內有白襯線，圖與標題間有 ❧ 分隔線。
 - [ ] 對話框 ／ 確認框對角兩處有主題暖色框角。
 - [ ] 大量卡片捲動不閃動（沒人偷加 `backdrop-filter` ／ `filter`）。

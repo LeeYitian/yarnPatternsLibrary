@@ -39,8 +39,8 @@
     --gutter: clamp(20px, 7vw, 112px);
     /* 框角以 SVG 遮罩取主題暖金色，配柔焦陰影在縮圖上保持清楚。 */
     --sprig: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60' fill='none' stroke-linecap='round' stroke-linejoin='round'><filter id='s' x='-60%' y='-60%' width='220%' height='220%'><feDropShadow dx='0' dy='1' stdDeviation='1.35' flood-color='rgba(36,31,25,.32)'/></filter><g filter='url(%23s)'><g stroke='white' stroke-width='1.8'><path d='M31 10 C 21 9 13 10 11 16 C 10 19 12 21 14.5 20 C 17 19 16.5 16 14 16.5'/><path d='M10 31 C 9 21 10 13 16 11 C 19 10 21 12 20 14.5 C 19 17 16 16.5 16.5 14'/></g><path d='M11 5 C 11.6 9 12 9.4 16 11 C 12 12.6 11.6 13 11 17 C 10.4 13 10 12.6 6 11 C 10 9.4 10.4 9 11 5 Z' fill='white'/><path d='M33 28 C 33.5 31 34 31.5 37 32 C 34 32.5 33.5 33 33 36 C 32.5 33 32 32.5 29 32 C 32 31.5 32.5 31 33 28 Z' fill='white'/></g></svg>");
-    /* 按鈕捲花用 mask 著色，兩套主題都採互動色文字的高對比色。 */
-    --swash: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 16' fill='none' stroke-linecap='round' stroke-linejoin='round'><path d='M42 8 C 31 7 24 11 16 9 C 9 7.4 6 4 9.5 3 C 13 2 13 7 8 7.6' stroke='white' stroke-width='1.4'/><path d='M5 3.5 C 5.4 6.2 6 6.6 8.6 7.6 C 6 8.6 5.4 9 5 11.6 C 4.6 9 4 8.6 1.4 7.6 C 4 6.6 4.6 6.2 5 3.5 Z' fill='white'/></svg>");
+    /* 全站文字主按鈕共用年度回顧的花飾 */
+    --swash: url("../assets/yearly-review/button-flourish.svg");
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
@@ -149,12 +149,14 @@
   /* 主按鈕花押：高對比捲花＋閃星，左右鏡像。 */
   .btn.primary { position: relative; }
   .btn.primary::before, .btn.primary::after {
-    content: ""; width: 24px; height: 11px; display: inline-block; vertical-align: middle;
-    -webkit-mask: var(--swash) center / contain no-repeat; mask: var(--swash) center / contain no-repeat;
-    background: var(--accent-ink); opacity: .92;
+    content: ""; width: 28px; height: 11px; display: inline-block; vertical-align: middle;
+    background: var(--swash) center / contain no-repeat; opacity: .92;
   }
   .btn.primary::before { margin-right: 10px; }
   .btn.primary::after  { margin-left: 10px; transform: scaleX(-1); }
+  @media (max-width: 600px) {
+    .btn.primary::before, .btn.primary::after { width: 22px; }
+  }
   .btn:disabled { opacity: .5; cursor: default; }
   .btn.icon { padding: 0; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; }
   .btn.icon svg { width: 19px; height: 19px; display: block; }
@@ -288,7 +290,7 @@
       text-transform: uppercase; color: var(--accent2);
     }
     #fbDone { font-size: 10px; padding: 11px 20px; }
-    /* 完成鈕不長主按鈕的白花押（項數文字已夠長，花飾會擠壓） */
+    /* 完成鈕不長主按鈕的花飾（項數文字已夠長，花飾會擠壓） */
     #fbDone::before, #fbDone::after { content: none; }
   }
 
@@ -1063,3 +1065,238 @@
     border-color: var(--accent);
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 38%, transparent), var(--shadow-lg);
   }
+
+  /* ---------- 年度回顧：全版頁、提示與封面 ---------- */
+  body.yr-open, body:has(#reviewDialog[open]) { overflow: hidden; }
+  body.yr-open > :is(header, main, .dock, .filterbar, #obUpgrade) { visibility: hidden; }
+  body.yr-open .toast { width: max-content; }
+  #reviewPage:not([hidden]) {
+    display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 30; overflow: auto; overscroll-behavior: contain;
+    background: var(--page-bg); background-attachment: fixed;
+  }
+  #reviewPage [hidden] { display: none; }
+  .yr-story { flex: 1 0 auto; display: flex; flex-direction: column; }
+  /* 收藏牆保留整個視窗，往下捲才露出頁尾。 */
+  .yr-story:has(#reviewWall:not([hidden])) { min-height: 100%; }
+  #reviewPage .site-footer { position: relative; flex: none; }
+  #reviewPage #yearReviewBtn { display: none; }
+  #reviewDialog {
+    width: min(520px, 100% - 32px); max-width: none; max-height: none; padding: 0;
+    background: transparent; border: 0; color: var(--ink); overflow: visible;
+  }
+  #reviewDialog[open] { animation: fade var(--t-base) ease-out; }
+  #reviewDialog::backdrop { background: var(--ob-mask); }
+  #reviewDialog .dialog { max-height: 90dvh; }
+  #reviewDialog h3 { margin: 6px 0 16px; }
+  #reviewDialog .yr-actions { justify-content: flex-start; margin: 24px 0 4px; }
+  #reviewMessage { white-space: pre-line; }
+  .yr-close {
+    position: absolute; top: 8px; right: 8px; width: 36px; height: 36px;
+    color: var(--muted); background: none; border: 0; font-size: 22px; cursor: pointer;
+  }
+  .yr-close:hover { color: var(--accent); }
+  .yr-label { font: 500 12px/1.5 var(--font-disp); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  .yr-bar {
+    display: flex; flex: none; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 5;
+    padding: 12px var(--gutter); background: var(--bg1); border-bottom: 1px solid var(--line);
+  }
+  .yr-bar .yr-label { display: flex; align-items: center; gap: 10px; margin-right: auto; color: var(--ink); }
+  .yr-bar img { width: 28px; }
+  .yr-bar .btn { padding: 8px 12px; }
+  #reviewStep, #reviewDate { font-size: 14px; color: var(--muted); }
+  .yr-page { flex: none; width: min(1060px, 100% - 2 * var(--gutter)); margin: 0 auto; padding: 32px 0; animation: fade var(--t-base) ease-out; }
+  .yr-page h2 { font: 500 30px/1.35 var(--font-head); margin: 0; text-wrap: balance; }
+  .yr-page h2:focus, #reviewTitle:focus { outline: none; box-shadow: none; }
+  .yr-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+  :is(#reviewPage, #reviewDialog) .btn, #yearReviewBtn { backdrop-filter: none; filter: none; }
+  .yr-hero { display: grid; grid-template-columns: 1.07fr .93fr; align-items: center; margin-bottom: 20px; }
+  .yr-hero .yr-label::before {
+    content: ""; display: inline-block; width: 28px; height: 1px; margin-right: 10px; vertical-align: middle; background: var(--accent);
+  }
+  .yr-hero h2 { font-size: clamp(32px, 5vw, 52px); margin-top: 16px; line-height: 1.26; letter-spacing: .04em; }
+  .yr-hero em { font-style: normal; color: var(--accent); }
+  .yr-hero img { display: block; width: min(100%, 44vh, 410px); aspect-ratio: 370/300; object-fit: contain; justify-self: center; }
+  .yr-stats { display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: 16px; }
+  .yr-stat {
+    min-width: 0; min-height: 170px; position: relative; text-align: left; padding: 20px;
+    font: 500 14px/1.5 var(--font-body); color: var(--muted); overflow-wrap: anywhere;
+    background: var(--card-solid) var(--art) no-repeat right bottom / auto min(80%, 13vw, 152px);
+    border: 1px solid var(--line); border-radius: 4px; box-shadow: var(--shadow); transition: border-color var(--t-fast) ease-out;
+  }
+  button.yr-stat { display: flex; flex-direction: column; align-items: flex-start; }
+  button.yr-stat:enabled { cursor: pointer; }
+  button.yr-stat:enabled:hover, .yr-stat[aria-expanded=true] { border-color: var(--accent); }
+  .yr-stat strong { display: block; font: 600 46px/1.25 var(--font-head); color: var(--ink); margin: 4px 0; }
+  .yr-stat small { display: block; font-size: 13px; color: var(--accent); }
+  #reviewSource { display: grid; align-items: stretch; padding: 0; --art: none; }
+  #reviewManual { --art: url("../assets/yearly-review/card-manual-tags.webp"); }
+  #reviewManual:enabled small { display: inline-flex; align-items: center; gap: 6px; }
+  #reviewManual:enabled small::after {
+    content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1px 1px 0;
+    transform: translateY(-1px) rotate(45deg);
+  }
+  #reviewManual[aria-expanded=true] small::after { transform: translateY(1px) rotate(225deg); }
+  #reviewTop { --art: url("../assets/yearly-review/card-top-tag.webp"); padding-right: 42%; }
+  #reviewTop strong { font-size: clamp(19px, 2.2vw, 29px); line-height: 1.4; }
+  .yr-front, .yr-back {
+    grid-area: 1/1; padding: 20px; backface-visibility: hidden; transition: transform .35s ease-out;
+  }
+  .yr-front { background: url("../assets/yearly-review/card-items.webp") no-repeat right bottom / auto min(80%, 13vw, 152px); }
+  .yr-back { text-align: center; color: var(--ink); padding: 16px 6px; font-size: 15px; line-height: 1.5; transform: rotateY(180deg); }
+  .yr-back b { display: block; font: 600 17px/1.4 var(--font-head); margin-bottom: 6px; }
+  .yr-back b span { white-space: nowrap; }
+  .yr-back small { margin-top: 5px; }
+  [aria-pressed=true] > .yr-front { transform: rotateY(-180deg); }
+  [aria-pressed=true] > .yr-back { transform: rotateY(0); }
+  .yr-tags { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+  .yr-tags .ctag { max-width: 100%; white-space: normal; overflow-wrap: anywhere; font-size: 13px; }
+  #reviewTags { grid-column: 2; }
+  #reviewTags.wide { grid-column: 1/-1; }
+  @media (max-width: 600px) {
+    .yr-bar { padding-block: 10px; gap: 10px; }
+    .yr-bar .yr-label { font-size: 10px; letter-spacing: .08em; gap: 6px; }
+    .yr-page { padding: 16px 0 28px; }
+    .yr-page h2, #reviewDialog h3 { font-size: 24px; }
+    .yr-hero { grid-template-columns: 1fr; }
+    .yr-hero > * { grid-area: 1/1; }
+    .yr-hero > div { z-index: 1; }
+    .yr-hero .yr-label { font-size: 10px; }
+    .yr-hero h2 { font-size: clamp(26px, 7.6vw, 36px); }
+    .yr-hero img { width: 79%; justify-self: end; mask-image: linear-gradient(to right, transparent 8%, #0003 40%, #000 78%); }
+    .yr-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .yr-stat, .yr-front { padding: 14px; background-size: auto min(55%, 24vw); }
+    .yr-back { padding: 12px 4px; font-size: 14px; }
+    .yr-back b { font-size: 15px; }
+    .yr-stat strong { font-size: 36px; }
+    #reviewTop { grid-column: 1/-1; min-height: 112px; background-size: auto 88px; }
+    #reviewTags { grid-row: 2; grid-column: 1/-1; }
+    #reviewCover .yr-actions, #reviewDialog .yr-actions { flex-direction: column; align-items: stretch; }
+  }
+
+  /* ---------- 年度收藏牆 ---------- */
+  #reviewWall { flex: 1; display: flex; flex-direction: column; min-height: min-content; gap: 14px; }
+  .yr-wall-head { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; }
+  .yr-wall-head h2 { font-size: clamp(22px, 3.65vw, 30px); }
+  .yr-wall-head .yr-sub { grid-column: 1; }
+  #reviewGrouping { grid-area: 1 / 2 / 3 / 3; }
+  .yr-sub { color: var(--muted); margin: 4px 0 0; font-size: 15px; }
+  .yr-controls { display: flex; align-items: center; gap: 8px; }
+  .yr-controls .btn { padding: 8px 12px; }
+  .yr-controls .btn[aria-pressed=true] {
+    background: color-mix(in srgb, var(--accent) 14%, var(--card-solid)); border-color: var(--accent); color: var(--accent);
+  }
+  #reviewWall .yr-actions { margin: 0; }
+  #reviewMosaic {
+    position: relative; flex: 1; min-height: 160px; display: grid; place-items: center;
+    color: var(--muted); isolation: isolate;
+  }
+  .yr-group {
+    position: absolute; overflow: hidden; padding: 0 3px; text-align: center;
+    background: linear-gradient(transparent 48%, var(--line) 48% 52%, transparent 52%);
+  }
+  .yr-group .ctag { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+  .yr-group .ctag:not(.manual) { background: var(--bg1); }
+  .yr-tile { position: absolute; }
+  .yr-face {
+    width: 100%; height: 100%; display: block; background: none; padding: 0;
+    border: 0; border-radius: 4px; color: var(--muted); cursor: zoom-in;
+  }
+  .yr-face span {
+    display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center;
+    position: relative; width: 100%; height: 100%; pointer-events: none;
+    background: var(--card); border-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,.26);
+    transition: transform 240ms ease-out;
+  }
+  .yr-face img { width: 100%; height: 100%; min-height: 0; object-fit: contain; border-radius: 4px; }
+  .yr-face span::after, .yr-face span::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0;
+    background: linear-gradient(120deg, transparent 10%, #ffffffcc 45%, #cbd2da88 72%, transparent);
+  }
+  .yr-face span::after { animation: yrShine var(--yr-light-cycle, 7s) ease-out infinite; animation-delay: inherit; }
+  /* 時間比例與 reviewLightTiming.peak / end 一致，影片沿用相同的 ease-out。 */
+  @keyframes yrShine { 0%, 25%, 100% { opacity: 0; } 10% { opacity: .85; } }
+  .yr-summary { display: none; }
+  .yr-tile:focus-within { z-index: 1; }
+  .yr-tile.expanded {
+    left: var(--zx) !important; top: var(--zy) !important; width: var(--zw) !important; height: var(--zh) !important;
+    display: flex; flex-direction: column; z-index: 3; padding: 10px;
+    background: var(--card-solid); border: 1px solid var(--accent); border-radius: 4px; box-shadow: var(--shadow-lg);
+  }
+  .expanded .yr-face { flex: 1; min-height: 0; cursor: zoom-out; }
+  .expanded .yr-face span::after { display: none; }
+  .expanded .yr-summary { display: flex; gap: 8px; align-items: center; max-height: 38%; margin-top: 10px; }
+  .yr-summary .yr-tags { flex: 1; max-height: 100%; min-width: 0; overflow: auto; justify-content: flex-start; }
+  .yr-summary button { padding: 8px 10px; }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .yr-tile:not(.expanded) .yr-face span { transition: transform 860ms ease-out; }
+    .yr-tile:not(.expanded):hover { z-index: 2; }
+    .yr-tile:not(.expanded) .yr-face:hover span {
+      transform: perspective(650px) scale(1.08) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg)); transition-duration: 90ms; transition-delay: 0ms;
+    }
+    .yr-face span::before { transition: opacity 860ms ease-out; background: radial-gradient(ellipse at top left, #ffffffcc, #cbd2da44 35%, transparent 68%); }
+    .yr-face:hover span::after { display: none; }
+    .yr-tile:not(.expanded) .yr-face:hover span::before { opacity: 1; transition-duration: 360ms; transition-delay: 0ms; }
+  }
+  @media (prefers-reduced-motion: reduce) { .yr-face span::after { animation: none; } }
+  @media (max-width: 640px) {
+    #reviewWall { gap: 10px; }
+    .yr-wall-head { gap: 6px; }
+    #reviewWall h2 { grid-column: 1/-1; font-size: 20px; }
+    #reviewWall .yr-sub { margin: 0; font-size: 13px; }
+    #reviewGrouping { grid-row: 2; gap: 5px; }
+    #reviewGrouping .btn { padding: 9px 7px; letter-spacing: .04em; }
+    #reviewWall .yr-actions .btn { padding: 11px 9px; letter-spacing: .06em; }
+    #reviewWall .yr-actions { gap: 6px; }
+  }
+  @media (max-height: 500px) {
+    #reviewWall { padding-block: 10px; gap: 8px; }
+    #reviewWall h2 { grid-column: 1; font-size: 16px; }
+    #reviewGrouping { grid-row: 1; }
+    #reviewWall .yr-sub { display: none; }
+    #reviewMosaic { min-height: 100px; }
+  }
+
+  /* ---------- 分享預覽 ---------- */
+  .yr-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 20px; }
+  .yr-preview { text-align: center; }
+  #reviewPoster { display: block; width: min(100%, 32dvh, 340px); margin: auto; }
+  #reviewPoster.square { width: min(100%, 54dvh, 420px); }
+  .yr-settings p { color: var(--muted); font-size: 13px; margin: 10px 0; }
+  .yr-downloads { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
+  .yr-downloads .btn { padding: 11px 12px; letter-spacing: .06em; }
+  .yr-settings { padding: 22px 24px; background: var(--card-solid); border: 1px solid var(--line); border-radius: 4px; box-shadow: var(--shadow); }
+  .yr-settings h3 { font: 600 21px/1.35 var(--font-head); margin: 0 0 12px; }
+  .yr-settings h3:not(:first-child) { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
+  .yr-settings label, .yr-settings .yr-controls { display: flex; gap: 8px; align-items: center; font-size: 15px; min-height: 34px; overflow-wrap: anywhere; }
+  .yr-settings label, .yr-settings input { cursor: pointer; }
+  .yr-settings input { width: 16px; height: 16px; flex: none; margin: 0; accent-color: var(--accent); }
+  #reviewSortRow { margin-top: 8px; }
+  #reviewWarning { color: #e6bd6e; border-left: 2px solid #d3a24a; padding: 4px 12px; }
+  .yr-picker { display: flex; align-items: center; justify-content: space-between; margin: 12px 0; }
+  .yr-picker .btn { font: 500 14px/1.5 var(--font-body); letter-spacing: .03em; padding: 7px 10px; }
+  #reviewPick::before { content: "▸ "; }
+  #reviewPick[aria-expanded=true]::before { content: "▾ "; }
+  #reviewChoices { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; max-height: 260px; overflow: auto; padding: 4px; }
+  #reviewChoices label, .yr-missing { position: relative; display: grid; place-items: center; aspect-ratio: 1; background: var(--bg1); }
+  .yr-missing { color: var(--muted); font-size: 12px; border: 1px dashed var(--line); }
+  #reviewChoices img { position: absolute; width: 100%; height: 100%; object-fit: contain; }
+  #reviewChoices input { position: absolute; right: 3px; bottom: 3px; }
+  #reviewChoices label:has(input:not(:checked)) img { opacity: .42; }
+  #reviewDialog textarea {
+    display: block; width: 100%; resize: vertical; margin-top: 10px; padding: 10px;
+    font: 15px/1.6 var(--font-body); background: var(--bg2); color: var(--ink); border: 1px solid var(--line); border-radius: 4px;
+  }
+  @media (max-width: 760px) {
+    .yr-split { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    #reviewPoster { width: min(100%, 39dvh, 340px); }
+    .yr-bar { flex-wrap: wrap; gap: 8px; }
+    .yr-bar:has(#reviewBack:not([hidden])) .yr-label { flex-basis: 100%; }
+    .yr-bar #reviewStep { margin-right: auto; }
+    .yr-settings { padding: 18px 16px; }
+    .yr-settings label { min-height: 40px; }
+    .yr-downloads button { flex: auto; }
+  }
+
+  #reviewDialog progress { display: block; width: 100%; height: 14px; margin-top: 16px; accent-color: var(--accent); }
+  #reviewMessage progress + small { display: block; margin-top: 6px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #reviewActions a { color: var(--accent); font-size: 14px; }
