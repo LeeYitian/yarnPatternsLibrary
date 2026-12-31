@@ -158,11 +158,22 @@ function drawReviewFrame(ctx, base, tiles, time, timing = reviewVideoTiming(tile
   }
   ctx.restore();
 
-  // 固定的細亮邊隨背光呼吸，卡面中央保持原圖，不再有移動的表層亮帶。
+  // 與收藏牆相同的固定 120deg 高光；只改透明度，不沿卡面移動。
   for (const { tile: t, light } of lit) {
     ctx.save();
-    ctx.strokeStyle = "#ffffff";
     ctx.globalAlpha = light;
+    const dx = Math.sin(Math.PI * 2 / 3), dy = -Math.cos(Math.PI * 2 / 3);
+    const length = t.w * dx + t.h * dy;
+    const cx = t.x + t.w / 2, cy = t.y + t.h / 2;
+    const shine = ctx.createLinearGradient(cx - dx * length / 2, cy - dy * length / 2,
+      cx + dx * length / 2, cy + dy * length / 2);
+    shine.addColorStop(.1, "#ffffff00");
+    shine.addColorStop(.45, "#ffffffcc");
+    shine.addColorStop(.72, "#cbd2da88");
+    shine.addColorStop(1, "#cbd2da00");
+    ctx.fillStyle = shine;
+    ctx.fillRect(t.x, t.y, t.w, t.h);
+    ctx.strokeStyle = "#ffffff";
     const edge = Math.min(3, t.w * .035, t.h * .035);
     ctx.lineWidth = edge;
     ctx.strokeRect(t.x + edge / 2, t.y + edge / 2, t.w - edge, t.h - edge);

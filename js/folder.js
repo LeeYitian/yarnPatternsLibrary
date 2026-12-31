@@ -93,7 +93,8 @@ async function loadFolder(handle, forcePick, feedback) {
   if (forcePick) maybeAutoOnboarding();
   // 掃出子資料夾且 folder-tag 偏好尚未詢問（null）→ 單獨播放「資料夾標籤」步驟讓使用者選擇
   // （tag-spec §4a／onboarding-spec §9.2；新使用者正在跑整場教學時 obOn=true 不重複問）
-  if (!obOn && hasSubfolderFiles() && foldertagPref() === null) playFoldertagStep();
+  // 年度邀請的自動更新已有準備中彈窗，不再疊開資料夾標籤教學。
+  if (!obOn && !reviewThumbRefresh && hasSubfolderFiles() && foldertagPref() === null) playFoldertagStep();
   await prepareReviewCovers(generateThumbs, "產生封面");
   paintAllUrlThumbs();
   status.textContent = "";

@@ -165,9 +165,11 @@ async function saveYouTubeThumb(url, handle = dirHandle) {
   return { thumb: await saveUploadedThumb(url, blob, handle), failed: false };
 }
 
-// 只在使用者選取／重新整理資料夾時轉換舊收藏，不在年度回顧讀原檔或抓遠端圖。
+const needsYouTubeThumbMigration = it => !!parseYouTubeId(it.url) && (!it.thumb || it.thumb.startsWith("youtube:"));
+
+// 選取／重新整理資料夾時轉換舊收藏；年度邀請可先觸發一次重新整理，進入回顧後仍只讀快取。
 async function migrateYouTubeThumbs() {
-  const pending = urls.filter(it => parseYouTubeId(it.url) && (!it.thumb || it.thumb.startsWith("youtube:")));
+  const pending = urls.filter(needsYouTubeThumbMigration);
   if (!pending.length || !await ensureWrite(dirHandle)) return 0;
   const handle = dirHandle, updates = [];
   let next = 0;

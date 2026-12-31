@@ -11,6 +11,8 @@ const inReviewYear = it => new Date(itemTs(it)).getFullYear() === 2026;
 let reviewScanning = false, reviewDeferredThumbs = null, reviewLoaded = false;
 let reviewSeen = false, reviewSnapshot = null, reviewTrigger = null;
 let reviewPrep = null;
+let reviewThumbRefresh = null;
+const reviewRefreshAttempts = new WeakSet();
 
 function makeReviewSnapshot() {
   const all = allItems(), year = all.filter(inReviewYear);
@@ -85,11 +87,48 @@ async function prepareReviewCovers(load, label) {
 
 // 只在入口被其他操作擋住時觀察，關閉教學／燈箱後重查資料與當地日期。
 const reviewWait = new MutationObserver(reviewReady);
+
+function showReviewRefresh() {
+  showReviewDialog("2026 年度回顧準備中", "正在重新整理收藏並更新 YouTube 縮圖，完成後就能開始回顧。",
+    [["稍後", closeReviewDialog]]);
+}
+
+async function refreshReviewYouTube(job, requestPermission = false) {
+  try {
+    const allowed = requestPermission ? await ensureWrite(job.handle)
+      : await job.handle.queryPermission({ mode: "readwrite" }) === "granted";
+    if (reviewThumbRefresh !== job || dirHandle !== job.handle) return;
+    if (!allowed) {
+      reviewThumbRefresh = null;
+      if (reviewSeen || !reviewDialog.open) return;
+      // 自動流程不能要求新的資料夾權限；讓按鈕提供瀏覽器要求的使用者手勢。
+      reviewSeen = true;
+      showReviewDialog("2026 · 你的織圖圖書館", "有舊版 YouTube 縮圖需要更新，請允許存取收藏資料夾。也可以先使用目前的封面開始回顧。",
+        [["允許更新縮圖", () => {
+          reviewSeen = false;
+          reviewThumbRefresh = job;
+          showReviewRefresh();
+          refreshReviewYouTube(job, true);
+        }, true], ["先開始年度回顧", openReview], ["稍後", closeReviewDialog]]);
+      return;
+    }
+    await start(false);
+  } catch (e) {
+    console.warn("[lib] 年度回顧前更新縮圖未完成：", e);
+    toast("縮圖更新未完成，仍可使用目前的封面回顧；稍後可從設定重新整理。", true);
+  } finally {
+    if (reviewThumbRefresh === job) {
+      reviewThumbRefresh = null;
+      reviewReady();
+    }
+  }
+}
+
 function reviewReady() {
   reviewLoaded = true;
   reviewWait.disconnect();
   const direct = location.hash === REVIEW_HASH;
-  if (reviewSnapshot || (reviewScanning && (!reviewPrep || direct))) return;
+  if (reviewSnapshot || reviewThumbRefresh || (reviewScanning && (!reviewPrep || direct))) return;
   const count = allItems().filter(inReviewYear).length;
   const late = reviewExpired();
   $("yearReviewBtn").hidden = !late || !count;
@@ -111,6 +150,13 @@ function reviewReady() {
         [["稍後", closeReviewDialog]]);
       $("reviewMessage").append(reviewPrep.bar, reviewPrep.counter);
     }
+    return;
+  }
+  if (dirHandle && !reviewRefreshAttempts.has(dirHandle) && urls.some(needsYouTubeThumbMigration)) {
+    reviewRefreshAttempts.add(dirHandle);
+    const job = reviewThumbRefresh = { handle: dirHandle };
+    showReviewRefresh();
+    refreshReviewYouTube(job);
     return;
   }
   reviewSeen = true;

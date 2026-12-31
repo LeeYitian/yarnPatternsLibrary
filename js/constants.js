@@ -91,7 +91,8 @@ const OB_SCREENS = [
 - 改了 links.md 的內容
 - 打開網頁後，懷疑畫面跟資料夾裡實際的東西不一樣
 
-🛟 不會因為重新整理弄丟你的收藏。重新整理只讀取不寫入。` },
+🛟 原始 PDF／圖片不會被改動。舊版 YouTube 縮圖會保存到資料夾，完成後不再重抓。
+年度回顧前若有舊版 YouTube 縮圖，也會自動更新一次。` },
   { macro: 3, kind: "spot", badge: OB_SEE, target: "#refresh", side: "left", menu: true, next: true,
     text: "「重新整理」收在右上角的設定選單裡，就是這顆。" },
   // ── Step 4：資料夾標籤（onboarding-spec §9.1；依偵測結果二選一播放）──
