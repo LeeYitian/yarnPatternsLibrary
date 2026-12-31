@@ -133,11 +133,18 @@ function renderTimeline() {
   });
 }
 
+// 用原生連結另開分頁，避免 window.open 被覆寫時檔案和連結都打不開。
+function openInNewTab(url) {
+  const link = document.createElement("a");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.click();
+}
+
 async function openFile(it) {
   if (it.kind === "url") {
-    // 只另開新分頁。window.open(...,"noopener") 規範上一定回傳 null，
-    // 所以「不要」再用 if(!w) location.href=... 當退路，否則原分頁也會跟著導航。
-    window.open(it.url, "_blank", "noopener");
+    openInNewTab(it.url);
     return;
   }
   try {
@@ -157,9 +164,15 @@ async function openFile(it) {
     }
     const file = await fh.getFile();
     const url = URL.createObjectURL(file);
-    const win = window.open(url, "_blank");
-    if (!win) location.href = url;
     setTimeout(() => URL.revokeObjectURL(url), 60000);
+    // 等待授權或讀檔太久會讓點擊失效，這時需要使用者再點一次才能開新分頁。
+    if (navigator.userActivation?.isActive === false) {
+      toast(`「${escapeHtml(file.name)}」已讀取完成。`, false, [
+        ["在新分頁開啟", () => openInNewTab(url)],
+      ], 30000);
+      return;
+    }
+    openInNewTab(url);
   } catch (e) {
     alert("無法開啟檔案：" + (e && e.message ? e.message : e));
   }
