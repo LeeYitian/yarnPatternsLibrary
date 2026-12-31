@@ -18,6 +18,7 @@ const SOURCES = [["全部","all"],["本機","local"],["網址","url"]];
 // ---------- 更新紀錄（urls.js 渲染進 #clList；點 footer 版號開啟）----------
 // 由新到舊排列；detail 可省略。
 const CHANGELOG = [
+  { ver: "1.9.0", title: "新增年度回饋功能", detail: "根據本機檔案的修改日期判斷收藏年度，統計資料並製作展示用收藏牆，搭配社群分享素材和文案。" },
   { ver: "1.8.3", title: "更換主題色並新增亮色模式" },
   { ver: "1.8.2", title: "壞檔復原與資料保護", detail: "links.md／files.md 整份壞掉會自動備份成 .broken 並用副本救回；換資料夾不再把舊收藏帶進新資料夾。" },
   { ver: "1.8.1", title: "盤點文件對齊功能、修正 bug", detail: "暫緩壞檔復原功能。" },
